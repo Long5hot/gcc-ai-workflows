@@ -60,7 +60,8 @@ All files write the path as `.ai/`. That is a placeholder for whatever name you 
 │   ├── rtl-pass-order/
 │   ├── contrib-git-tools/
 │   ├── test-results/
-│   └── bugzilla/
+│   ├── bugzilla/
+│   └── karpathy-guidelines/
 │
 ├── templates/           — Empty task templates. Never fill in task-specific data here.
 │   ├── bug/
@@ -126,6 +127,7 @@ Skills are loaded on demand — only when relevant to the current task.
 | ChangeLog / style check| `contrib-git-tools`                               |
 | Compare test results   | `test-results`                                    |
 | Prompt names a PR      | `bugzilla` (runs `bin/bz.py`)                     |
+| Any code change/review | `karpathy-guidelines` (also in `CLAUDE.md`)       |
 
 Do not pre-load all skills. Load only what the current task requires.
 
