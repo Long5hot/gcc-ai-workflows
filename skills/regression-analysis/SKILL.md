@@ -133,6 +133,8 @@ Produce a regression report in the task workspace:
 
 **Class:** Newly introduced / Pre-existing / Unrelated / Flaky
 
+**Severity:** Critical / High / Medium / Low (`sashiko-review`; wrong-code is Critical, ICE on valid code High)
+
 **Failure message:**
 <paste DejaGnu output>
 

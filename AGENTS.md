@@ -21,6 +21,8 @@ Focus: **rs6000 (PowerPC/POWER) backend** exclusively.
 
 Out of scope: Ada, COBOL, D, Go, Fortran, JIT frontend, libstdc++, libgomp,
 libquadmath, libsanitizer, libffi, libobjc, zlib.
+A change that does reach outside rs6000 (middle-end, front ends, libraries, other
+targets) follows the Sashiko notes for those paths: `.ai/reference/sashiko-gcc/INDEX.md`.
 
 ---
 
@@ -94,10 +96,20 @@ commit message, within the Host Gate.
 ## Review Standard (Sashiko)
 
 Sashiko is an LLM patch reviewer for GCC. Maintainers recommend addressing its findings
-before they comment on a patch. Its rules are in the `sashiko-review` skill.
+before they comment on a patch. Its rules are in the `sashiko-review` skill, and its GCC
+notes, copied unmodified, are in `.ai/reference/sashiko-gcc/`.
 Write to them, do not review against them afterwards: load the skill before the first edit,
-list the siblings the change must cover, apply its "While writing" rules, then run its
+read the notes `.ai/reference/sashiko-gcc/INDEX.md` maps the files you will change to,
+list the siblings the change must cover, apply the "While writing" rules, then run the
 short "Final check". The rules below apply to every edit.
+
+**Order of authority** when sources disagree:
+1. The GCC source tree you are working in.
+2. Sashiko: `.ai/reference/sashiko-gcc/` (originals), then the `sashiko-review` skill.
+3. The other skills, workflows and templates of this framework.
+4. The behavioral guidelines in `CLAUDE.md`.
+The Host Gate always applies. When a skill contradicts Sashiko, follow Sashiko and tell
+the user which skill needs fixing.
 - Bug classes, worst first: wrong-code, ICE, `-fcompare-debug` divergence, host memory safety, compile-time hog. Formatting is not a finding.
 - Fix every sibling: both comparison directions, every mode of the iterator, BE and LE, `-m32` and `-m64`, sibling patterns and builtins. A missed sibling counts as a bug the patch introduces.
 - `.md` patterns: clobber every hard register written (`CA_REGNO`, CR fields), earlyclobber `=&` where needed, `can_create_pseudo_p ()` before `gen_reg_rtx` in splits, the ISA guard covers every emitted instruction.
@@ -138,7 +150,7 @@ short "Final check". The rules below apply to every edit.
 1. Read `repo-map.md` to locate relevant files.
 2. Search the repository for similar existing implementations before writing new code.
 3. Read only the functions needed — not entire files.
-4. Load only the skills relevant to the current task, plus `sashiko-review` for any code change.
+4. Load only the skills relevant to the current task, plus `sashiko-review` for any code change; read the Sashiko notes `INDEX.md` maps the files you will change to.
 5. Before editing, list in `TASK.md` the siblings the change must cover (modes, directions, BE/LE, `-m32`/`-m64`, sibling patterns and builtins).
 6. Implement the minimal correct change, applying the `sashiko-review` "While writing" rules; record each invariant you rely on with the code that proves it.
 7. Write or update the testcase.

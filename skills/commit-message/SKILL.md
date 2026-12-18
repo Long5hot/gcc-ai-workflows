@@ -4,6 +4,8 @@ description: Write a GCC commit message: subject with [PRn], body, tab-indented 
 ---
 # Skill: commit-message
 
+Sashiko (wins on conflict, `AGENTS.md`): `.ai/reference/sashiko-gcc/maintainers/general.md`.
+
 ## Purpose
 Write GCC-quality commit messages that follow established GCC conventions
 and are suitable for submission to gcc-patches@gcc.gnu.org.

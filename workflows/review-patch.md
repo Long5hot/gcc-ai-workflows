@@ -1,7 +1,8 @@
 # Workflow: Review Patch
 
 Use this workflow when reviewing an rs6000 backend patch, including your own.
-Load the `review-patch` and `sashiko-review` skills before starting.
+Load the `review-patch` and `sashiko-review` skills before starting, and read the Sashiko
+notes `.ai/reference/sashiko-gcc/INDEX.md` maps the changed files to.
 
 ---
 

@@ -39,6 +39,10 @@ All files write the path as `.ai/`. That is a placeholder for whatever name you 
 ├── repo-map.md          — Quick reference map of rs6000-relevant source files.
 ├── bin/env-check.sh     — Host detection: prints the build/test policy for this machine.
 ├── bin/bz.py            — Fetch a Bugzilla PR compactly (curl + jq).
+├── bin/sashiko-sync.py  — Refresh reference/sashiko-gcc/ from a Sashiko checkout.
+│
+├── reference/           — Third-party reference, read on demand.
+│   └── sashiko-gcc/     — Sashiko's GCC review procedure, maintainer notes, code notes; INDEX.md.
 │
 ├── skills/              — Reusable skill documents. One per topic.
 │   ├── review-patch/
@@ -91,10 +95,15 @@ All files write the path as `.ai/`. That is a placeholder for whatever name you 
 
 Sashiko is an open-source LLM patch reviewer (`sashiko review --project gcc`). GCC
 maintainers recommend addressing the issues it finds before they comment on a patch.
-`skills/sashiko-review/` adapts its GCC review prompts (`projects/gcc/prompts/` and the
-stage prompts in `src/workflows/gcc_patch_review.rs`) to rs6000 work. It is loaded
-before the first edit and applied while writing, so the patch needs only a short final
-check. When Sashiko's GCC prompts change, update that skill.
+`reference/sashiko-gcc/` holds its GCC review procedure, maintainer notes and code notes,
+copied unmodified; `INDEX.md` maps each GCC source path to the notes to read, for the
+whole compiler, not only rs6000. `skills/sashiko-review/` adapts the procedure to rs6000
+work. Both are used before the first edit and applied while writing, so the patch needs
+only a short final check. Sashiko outranks the other skills when they disagree ("Order of
+authority" in `AGENTS.md`).
+
+To update: `python3 bin/sashiko-sync.py <sashiko-checkout>`, review the diff, and carry
+changes into the skills.
 
 ---
 

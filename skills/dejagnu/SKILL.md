@@ -44,7 +44,10 @@ Fail with `abort ()`; return 0 on success.
 - A count or result that depends on type size, word size or endianness needs a selector: `{ target lp64 }`, `{ target ilp32 }`, `{ target le }`.
 - Do not edit any `ChangeLog` file; the commit message lists the test as `New test.` (`commit-message` skill).
 
-These are the testsuite checks Sashiko applies (`sashiko-review` skill).
+These are the testsuite checks Sashiko applies (`sashiko-review` skill). For tests outside
+`gcc.target/powerpc` (`gcc.dg`, `c-c++-common`, `g++.dg`) also follow
+`.ai/reference/sashiko-gcc/maintainers/testsuite.md`: `c-c++-common` tests run as C and C++,
+and a C++ test that needs a language level says so in `dg-do`.
 
 ## Choosing the test type
 | Scenario | `dg-do` |

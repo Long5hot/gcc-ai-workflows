@@ -22,6 +22,7 @@ regression risk, and submission readiness.
 - Identify which files are modified.
 - Use `repo-map.md` to understand the role of each modified file.
 - Load the `sashiko-review` skill: its seven lenses, severity scale and proof rules apply to every review.
+- Read the Sashiko notes `.ai/reference/sashiko-gcc/INDEX.md` maps each modified file to.
 
 ### 2. Read the affected functions
 - Use `FindSymbol` to locate changed functions. Read their full bodies.

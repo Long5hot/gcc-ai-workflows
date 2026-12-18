@@ -61,3 +61,5 @@ grep -n '"<pattern>"' gcc/config/rs6000/*.md
 - Prototype types not matching the pattern's modes.
 - Duplicate builtin name or ID (each must be unique).
 - Blank lines are allowed only between entries, not inside one.
+- Diagnostics in `rs6000-c.cc` overload resolution: `error_at` with `%qs`, `%qT`, `%<...%>`; no raw quotes or backticks.
+- Every overload variant and both endiannesses covered (`sashiko-review` symmetry).

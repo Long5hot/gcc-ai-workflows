@@ -4,6 +4,9 @@ description: Checklist for implementing an rs6000 feature or RTL optimization: w
 ---
 # Skill: implement-feature
 
+Sashiko (wins on conflict, `AGENTS.md`): `.ai/reference/sashiko-gcc/maintainers/rtl-backend.md`, `.ai/reference/sashiko-gcc/maintainers/general.md`, `.ai/reference/sashiko-gcc/notes/rtl-optimization.md`, `.ai/reference/sashiko-gcc/notes/match-fold.md`.
+Load `sashiko-review` before the first edit; this skill does not repeat its rules.
+
 ## Purpose
 Guide the implementation of new backend features and optimizations in the GCC rs6000 backend while following existing GCC conventions, minimizing change scope, and preserving optimization correctness.
 
@@ -172,6 +175,11 @@ Determine:
 
 Avoid producing RTL that simplify-rtx immediately rewrites.
 
+A change to a canonical form in `simplify-rtx.cc` or `combine.cc` must be checked against the
+patterns and `TARGET_RTX_COSTS` of several major backends (aarch64, arm, i386, riscv, avr)
+(`rtl-canonical-forms` skill). In target-independent code use `poly_int` predicates
+(`known_eq`, `maybe_eq`, `ordered_p`), not `.to_constant ()`.
+
 ---
 
 ## 6. Follow Existing Canonical RTL Forms
@@ -318,7 +326,8 @@ Search existing similar instructions first.
 
 ## 13. Testing
 
-Follow the `dejagnu` skill.
+Follow the `dejagnu` skill. The test must fail without the change (its scan cannot match the
+old output), or it does not test anything.
 
 Minimum:
 
@@ -446,3 +455,5 @@ Testing:
 - Writing tests that never trigger the optimization.
 - Forgetting to inspect RTL dumps when debugging optimization behavior.
 - Changing unrelated files instead of following the minimal change principle.
+- Handling one mode, endianness or word size and missing the siblings (`sashiko-review`).
+- A new guard or bailout that also skips the cases the feature is meant to handle.

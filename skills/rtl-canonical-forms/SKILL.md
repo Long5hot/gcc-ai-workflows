@@ -4,6 +4,8 @@ description: The canonical RTL contract - both md patterns and RTL generators mu
 ---
 # Skill: rtl-canonical-forms
 
+Sashiko (wins on conflict, `AGENTS.md`): `.ai/reference/sashiko-gcc/maintainers/rtl-backend.md`, `.ai/reference/sashiko-gcc/notes/rtl-optimization.md`.
+
 Source: `gcc/doc/md.texi` node "Insn Canonicalizations"; operand order:
 `commutative_operand_precedence` in `gcc/rtlanal.cc`.
 
@@ -39,4 +41,7 @@ Source: `gcc/doc/md.texi` node "Insn Canonicalizations"; operand order:
 ## Check
 - What combine tried: `-fdump-rtl-combine-details`, search `Failed to match this instruction`.
 - rs6000 models: `grep -n 'define_expand "\(nor\|nand\|andn\|eqv\)<mode>3"' -A6 gcc/config/rs6000/rs6000.md`.
-- Target-independent simplification belongs in `gcc/simplify-rtx.cc`; test ≥2 architectures.
+- Target-independent simplification belongs in `gcc/simplify-rtx.cc`.
+- Changing a canonical form in `simplify-rtx.cc` or `combine.cc` changes what every backend must match:
+  check the `define_insn` patterns and `TARGET_RTX_COSTS` of several major backends (aarch64, arm,
+  i386, riscv, avr), not only rs6000, and test on at least two architectures.

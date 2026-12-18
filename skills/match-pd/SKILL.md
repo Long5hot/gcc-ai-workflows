@@ -4,6 +4,8 @@ description: Write or debug GIMPLE/GENERIC simplifications in gcc/match.pd (synt
 ---
 # Skill: match-pd
 
+Sashiko (wins on conflict, `AGENTS.md`): `.ai/reference/sashiko-gcc/maintainers/middle-end.md`, `.ai/reference/sashiko-gcc/notes/match-fold.md`.
+
 Reference: `gcc/doc/match-and-simplify.texi`. `gcc/match.pd` → `genmatch` →
 `gimple-match-*.cc`, `generic-match-*.cc`. Target-independent: test ≥2 architectures.
 
@@ -41,6 +43,8 @@ Constants are already canonicalized to operand 2 before matching.
 4. Test in `gcc/testsuite/gcc.dg/` with `scan-tree-dump "optimized"`; add a target test if codegen matters.
 
 ## Pitfalls
+- A general identity goes in `match.pd`, not as an ad-hoc fold in `fold-const.cc` or a pass-local folder.
+- Range conditions use the Ranger interfaces (`range_of_expr`, `range_of_stmt`, `gimple_match_range_of_expr`), not legacy global range queries.
 - Missing `:s` duplicates work when the inner expr has other uses.
 - Missing `:c` on a commutative operator with asymmetric operands misses the swapped form.
 - Check `TYPE_OVERFLOW_*`, `HONOR_NANS`, saturating/fixed-point types before arithmetic rewrites.

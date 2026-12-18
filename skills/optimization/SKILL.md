@@ -4,6 +4,8 @@ description: Add or debug an rs6000 peephole2, target-specific RTL pass or misse
 ---
 # Skill: optimization
 
+Sashiko (wins on conflict, `AGENTS.md`): `.ai/reference/sashiko-gcc/maintainers/rtl-backend.md`, `.ai/reference/sashiko-gcc/notes/rtl-optimization.md`, `.ai/reference/sashiko-gcc/maintainers/middle-end.md` (GIMPLE).
+
 ## Purpose
 Implement, evaluate, or debug compiler optimizations in the rs6000 backend,
 including RTL-level optimizations, GIMPLE lowering, and target-specific passes.
@@ -92,6 +94,7 @@ Before adding an optimization:
 - Deleting or splitting an insn that can trap or has `REG_EH_REGION`: update the CFG (`delete_insn_and_edges`, `purge_dead_edges`).
 - A tentative change that fails is undone (`validate_change` group with `cancel_changes`).
 - Walks over def chains bound their depth or track visited nodes.
+- GIMPLE: a general identity goes in `match.pd`; range checks use Ranger (`range_of_expr`, `range_of_stmt`); `-fcompare-debug` invariance holds (`is_gimple_debug` never changes a decision, UID or SSA version).
 
 ---
 

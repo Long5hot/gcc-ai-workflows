@@ -43,7 +43,7 @@ Already `RESOLVED FIXED`: say so, show the fixing commit, stop.
 
 ## Step 5: Fix
 
-- Load `sashiko-review` before the first edit. List the siblings in `TASK.md` "Implementation Plan", then write to its "While writing" rules.
+- Load `sashiko-review` before the first edit and read the Sashiko notes `.ai/reference/sashiko-gcc/INDEX.md` maps the files to change to. List the siblings in `TASK.md` "Implementation Plan", then write to the "While writing" rules.
 - Minimal change at the root cause; follow the nearest similar code.
 - Fix the class, not the instance: check the same bug in sibling patterns, modes, comparison directions, BE/LE and `-m32`/`-m64`. A missed sibling is a review finding.
 - A new guard or bailout must remove the trigger, not narrow it; it must not also skip the cases the patch should handle.

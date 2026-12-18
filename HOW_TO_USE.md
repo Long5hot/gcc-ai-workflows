@@ -191,6 +191,7 @@ Update TASK.md with the current status, root cause, and next step.
 |------|---------------------|
 | `.ai/AGENTS.md` | Start of every conversation |
 | `.ai/repo-map.md` | Before any file search |
+| `.ai/reference/sashiko-gcc/INDEX.md` | Before editing a file: which Sashiko notes apply to it |
 | `.ai/skills/<name>/SKILL.md` | When the task requires that topic |
 | `.ai/work/<task>/TASK.md` | At start of follow-up conversations |
 | `.ai/workflows/<name>.md` | For structured multi-step tasks (`fix-bug.md`: "fix bug <N>") |

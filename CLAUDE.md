@@ -5,7 +5,9 @@
 # Behavioral Guidelines (from andrej-karpathy-skills, MIT)
 
 These apply on top of `AGENTS.md`. Where they conflict, `AGENTS.md` wins
-(Host Gate, GCC coding style, patch and testing philosophy).
+(Host Gate, GCC coding style, patch and testing philosophy), and so do the Sashiko
+rules it points to (`sashiko-review`, `.ai/reference/sashiko-gcc/`); see "Order of
+authority" in `AGENTS.md`.
 
 **Tradeoff:** These guidelines bias toward caution over speed. For trivial tasks, use judgment.
 

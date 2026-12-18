@@ -4,6 +4,8 @@ description: Find, implement, add or document a target hook/macro (target.def, t
 ---
 # Skill: target-hooks
 
+Sashiko (wins on conflict, `AGENTS.md`): `.ai/reference/sashiko-gcc/maintainers/general.md`.
+
 ## Where things live
 | What | File |
 |------|------|
@@ -30,3 +32,4 @@ grep -n 'TARGET_X$' -A3 gcc/config/rs6000/rs6000.cc
 ## Pitfalls
 - Hand-editing `tm.texi` is caught by the build ("You should edit tm.texi.in").
 - A middle-end hook change affects every target: test ≥2 architectures.
+- Generic middle-end or front-end code queries a target hook (`targetm.*`); do not add a new `#ifdef TARGET_*` block there.

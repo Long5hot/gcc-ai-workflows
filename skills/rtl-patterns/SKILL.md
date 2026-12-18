@@ -4,6 +4,8 @@ description: Write or debug rs6000 define_insn/define_expand patterns: predicate
 ---
 # Skill: rtl-patterns
 
+Sashiko (wins on conflict, `AGENTS.md`): `.ai/reference/sashiko-gcc/maintainers/rtl-backend.md`, `.ai/reference/sashiko-gcc/maintainers/general.md`.
+
 ## Purpose
 Write, modify, and debug RTL instruction patterns for the rs6000 machine description.
 

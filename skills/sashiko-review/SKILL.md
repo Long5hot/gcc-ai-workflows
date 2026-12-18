@@ -15,7 +15,18 @@ prompts in `src/workflows/gcc_patch_review.rs`. Sashiko has no generated code no
 `config-rs6000` yet. For an rs6000 diff it applies the `general`, `rtl-backend` and
 `testsuite` maintainer notes and the stage checklists below.
 
+Sashiko's GCC review procedure, maintainer notes and code notes are copied, unmodified, in
+`.ai/reference/sashiko-gcc/`. `INDEX.md` there maps each GCC source path to its notes. It covers
+the middle-end, front ends, libstdc++ and other targets, not only rs6000.
+
+This skill is an adaptation. Where it disagrees with the originals in
+`.ai/reference/sashiko-gcc/`, the originals win (order of authority: `AGENTS.md`).
+
 ## While writing (before the first edit)
+0. **Read the notes for the files you will change.** Look up each file's path in
+   `.ai/reference/sashiko-gcc/INDEX.md`, then read the matching maintainer note and code note.
+   Read only the sections about the functions you will touch. Code notes describe one trunk
+   revision, so check a note against the source before relying on it, especially on a release branch.
 1. **List the siblings in `TASK.md` "Implementation Plan" before editing.** These are every case the change
    must cover: modes of the iterator, comparison directions, signed and unsigned, BE and LE,
    `-m32` and `-m64`, and sibling patterns, builtins and overloads. Find them with one
@@ -28,6 +39,8 @@ prompts in `src/workflows/gcc_patch_review.rs`. Sashiko has no generated code no
 | C++ in `rs6000*.cc`, `rs6000-builtin.cc`, `rs6000-c.cc` | lenses 3, 4, 5; lens 7 for diagnostics |
 | target RTL pass, or code that rewrites or deletes insns | lens 6; `optimization` correctness list |
 | `match.pd`, `simplify-rtx.cc`, `combine.cc` | lenses 5, 6; `match-pd` pitfalls; other backends' patterns |
+| GIMPLE pass that deletes blocks, edges or SSA names | lenses 3, 6; `procedure/review-core.md` sections "Guard Completeness and IR Deletion Safety" and "IR Teardown and Complemented Analysis" |
+| any other non-rs6000 file | its maintainer note and code note from `INDEX.md` |
 | builtin or overload | lens 2 (every overload variant, BE and LE); lens 7 |
 | test | Testsuite contract |
 | commit message | it matches the diff and says why |
@@ -137,6 +150,7 @@ use `git grep` to read siblings and callers, and do not stop at the first issue.
 - **Partial-fix claims** need the original failure shown still reachable, not assumed.
 - **Pre-existing** only if the bug is in code the patch does not touch and its reachability is unchanged.
 - **Code beats authority.** Check mailing-list claims, including a maintainer's, against the source.
+- **Code notes are background, not proof.** Never use a note in `reference/sashiko-gcc/` to dismiss a concern; quote the source instead.
 
 ## Testsuite contract
 Review the directives, not the test's code.

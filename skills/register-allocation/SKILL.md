@@ -4,6 +4,8 @@ description: Debug IRA/LRA problems on rs6000: spills, constraint failures, regi
 ---
 # Skill: register-allocation
 
+Sashiko (wins on conflict, `AGENTS.md`): `.ai/reference/sashiko-gcc/maintainers/rtl-backend.md`, `.ai/reference/sashiko-gcc/notes/rtl-optimization.md` (IRA, `regcprop.cc` and `recog.cc` contracts).
+
 ## Purpose
 Investigate, debug, and fix register allocation issues in the rs6000 backend,
 including IRA, LRA, register class definitions, and spill behavior.

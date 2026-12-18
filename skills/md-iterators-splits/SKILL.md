@@ -4,6 +4,8 @@ description: rs6000 .md iterators, attributes, define_insn_and_split and per-alt
 ---
 # Skill: md-iterators-splits
 
+Sashiko (wins on conflict, `AGENTS.md`): `.ai/reference/sashiko-gcc/maintainers/rtl-backend.md`.
+
 Reference: `gcc/doc/md.texi` nodes "Iterators", "Insn Splitting", "Insn Attributes".
 Reuse existing iterators; list them with
 `grep -n 'define_\(mode\|code\|int\)_\(iterator\|attr\)' gcc/config/rs6000/<file>.md`.

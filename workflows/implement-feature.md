@@ -30,7 +30,7 @@ Record this list in `TASK.md` under "Affected Files".
 
 ## Step 4: Implement in order
 
-Load `sashiko-review` first. Add the siblings to the list in `TASK.md` (every mode, BE and LE, `-m32` and `-m64`,
+Load `sashiko-review` first and read the Sashiko notes `.ai/reference/sashiko-gcc/INDEX.md` maps the files to change to. Add the siblings to the list in `TASK.md` (every mode, BE and LE, `-m32` and `-m64`,
 every overload variant), and write each file to its "While writing" rules.
 Follow this order to avoid forward references:
 
