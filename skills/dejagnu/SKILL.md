@@ -38,6 +38,13 @@ Fail with `abort ()`; return 0 on success.
 - `dg-do compile` + scan for codegen; `dg-do run` only when the result needs executing.
 - One feature per test. Name `pr<N>.c` for a PR, otherwise descriptive.
 - Do not scan for register numbers unless the test is about them.
+- A test for a fix fails without the fix. Check that the scan cannot match the code the unfixed compiler emits.
+- A PR test names the PR and component before the code: `/* PR target/NNNNNN */`.
+- `dg-error`/`dg-warning`/`dg-bogus` go on the line the compiler reports, which may be the declaration rather than the call; for another line use `{ target *-*-* } .-1`. A `dg-bogus` on the wrong line passes without the fix.
+- A count or result that depends on type size, word size or endianness needs a selector: `{ target lp64 }`, `{ target ilp32 }`, `{ target le }`.
+- Do not edit any `ChangeLog` file; the commit message lists the test as `New test.` (`commit-message` skill).
+
+These are the testsuite checks Sashiko applies (`sashiko-review` skill).
 
 ## Choosing the test type
 | Scenario | `dg-do` |

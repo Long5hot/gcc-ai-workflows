@@ -85,6 +85,23 @@ commit message, within the Host Gate.
 - Use `gcc_assert` for invariants, not `assert`.
 - Prefer `rtx_insn *`, `rtx`, `tree` types over raw pointers.
 - Use `HOST_WIDE_INT` and `poly_int` where appropriate for target-dependent sizes.
+- Host arithmetic: `HOST_WIDE_INT_1U << n`, never `1 << n`; `wide_int` operands of different precision go through `wi::to_widest`.
+- Prefer `auto_vec`, `auto_bitmap`, `auto_sbitmap` over manual `create`/`release` and `BITMAP_ALLOC`/`BITMAP_FREE` when there is an early return.
+- A static or global `rtx`/`tree` needs `GTY(())`. Copy a shared `rtx` (`copy_rtx`) before changing it.
+- Debug insns never change a decision or a count: scan with `NONDEBUG_INSN_P`.
+- Diagnostics: `error_at`/`warning_at` with `%qs`, `%<...%>`, `%qE`; no raw quotes or backticks.
+
+## Review Standard (Sashiko)
+
+Sashiko is an LLM patch reviewer for GCC. Maintainers recommend addressing its findings
+before they comment on a patch. Its rules are in the `sashiko-review` skill.
+Write to them, do not review against them afterwards: load the skill before the first edit,
+list the siblings the change must cover, apply its "While writing" rules, then run its
+short "Final check". The rules below apply to every edit.
+- Bug classes, worst first: wrong-code, ICE, `-fcompare-debug` divergence, host memory safety, compile-time hog. Formatting is not a finding.
+- Fix every sibling: both comparison directions, every mode of the iterator, BE and LE, `-m32` and `-m64`, sibling patterns and builtins. A missed sibling counts as a bug the patch introduces.
+- `.md` patterns: clobber every hard register written (`CA_REGNO`, CR fields), earlyclobber `=&` where needed, `can_create_pseudo_p ()` before `gen_reg_rtx` in splits, the ISA guard covers every emitted instruction.
+- "Impossible" means proven by code: a dominating check, or every caller checked with `git grep`. Not "callers never do that".
 
 ## Patch Philosophy
 
@@ -102,6 +119,9 @@ commit message, within the Host Gate.
 - Use `dg-require-effective-target` to guard ISA-specific tests.
 - Use `scan-assembler` to verify code generation; use execution tests for correctness.
 - A test that can be compile-only should be compile-only.
+- A test added for a fix fails without the fix: its scan cannot match the old output.
+- A PR test names the PR before the code: `/* PR target/NNNNNN */`.
+- Results that depend on type size or endianness carry a selector (`lp64`, `ilp32`, `le`, `be`).
 
 ## Documentation Philosophy
 
@@ -118,12 +138,13 @@ commit message, within the Host Gate.
 1. Read `repo-map.md` to locate relevant files.
 2. Search the repository for similar existing implementations before writing new code.
 3. Read only the functions needed — not entire files.
-4. Load only the skills relevant to the current task.
-5. Implement the minimal correct change.
-6. Write or update the testcase.
-7. Update documentation if required.
-8. Build and test only as the Host Gate allows; otherwise list the commands for the user.
-9. Write the commit message using the `commit-message` skill.
+4. Load only the skills relevant to the current task, plus `sashiko-review` for any code change.
+5. Before editing, list in `TASK.md` the siblings the change must cover (modes, directions, BE/LE, `-m32`/`-m64`, sibling patterns and builtins).
+6. Implement the minimal correct change, applying the `sashiko-review` "While writing" rules; record each invariant you rely on with the code that proves it.
+7. Write or update the testcase.
+8. Update documentation if required; run the `sashiko-review` "Final check".
+9. Build and test only as the Host Gate allows; otherwise list the commands for the user.
+10. Write the commit message using the `commit-message` skill.
 
 ---
 

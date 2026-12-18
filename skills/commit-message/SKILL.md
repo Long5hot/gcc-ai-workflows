@@ -52,7 +52,7 @@ Omit the `[PR…]` tag and `PR` lines when there is no Bugzilla PR.
 - Be specific: "rs6000: Add Power10 vec_extracth builtin" not "rs6000: Fix bug".
 
 ### Body
-- First paragraph: state **what** changed and **why** (motivation).
+- First paragraph: state **what** changed and **why** (motivation). Sashiko checks the message against the diff: every claim must hold for the code, including every mode, endianness and word size it says it handles.
 - Second paragraph (optional): state **how** it was implemented.
 - Third paragraph: state **how** it was tested. Only what actually ran; never invent a bootstrap/regtest result (Host Gate, `AGENTS.md`).
 - Separate paragraphs with blank lines.
@@ -66,6 +66,7 @@ Omit the `[PR…]` tag and `PR` lines when there is no Bugzilla PR.
 - Use a tab (`\t`) for indentation — not spaces. The checker rejects spaces.
 - PR line: `\tPR <component>/<number>`, where component is the Bugzilla component (`target` for backend bugs, never `rs6000`).
 - Verify with `git gcc-verify` (see `patch-submission` skill).
+- ChangeLog entries live only in the commit message; never edit the `ChangeLog` files (they are generated from commit messages).
 - Use the actual function, pattern, or macro name as the symbol.
 - For new files: `* <file>: New file.`
 - For new tests: `* gcc.target/powerpc/<test>.c: New test.`
@@ -116,3 +117,5 @@ or the cover letter of a patch series.
 - Describing implementation in the subject line (save details for the body).
 - Forgetting `gcc/testsuite/ChangeLog:` when tests are added.
 - Not mentioning the bootstrap/regression test result in the body.
+- A message that claims more than the diff does (e.g. "for all vector modes" when one mode is handled).
+- Explaining only what changed, not why it was wrong or needed.

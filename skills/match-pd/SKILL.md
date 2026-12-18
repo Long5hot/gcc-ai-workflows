@@ -42,4 +42,15 @@ Constants are already canonicalized to operand 2 before matching.
 
 ## Pitfalls
 - Missing `:s` duplicates work when the inner expr has other uses.
+- Missing `:c` on a commutative operator with asymmetric operands misses the swapped form.
 - Check `TYPE_OVERFLOW_*`, `HONOR_NANS`, saturating/fixed-point types before arithmetic rewrites.
+- `#if GIMPLE` / `#if GENERIC`, never `#ifdef`: genmatch defines both, to 0 or 1.
+- An outer `(if (c) ...)` covers only up to its matching `)`; later patterns are not guarded and no warning is given.
+- A `#define` inside `(with { ... })` stays defined for later patterns unless `#undef`'d.
+- A new rule must not undo an existing canonicalization in `match.pd` or `fold-const.cc` (infinite folding, compile-time hog).
+- Constants of possibly different precision: compare with `wi::to_widest`, not `wi::to_wide`.
+- Vector lane counts: `.is_constant ()` before `.to_constant ()`.
+- A new `negate` or reassociation of signed values: do it in `unsigned_type_for (type)` and convert back.
+- Division and modulo rules: check the divisor is not zero; guard `INT_MIN / -1`.
+- `real_zerop`/`real_onep` also match `VECTOR_CST`/`COMPLEX_CST`; check `TREE_CODE == REAL_CST` before `TREE_REAL_CST`.
+- Boolean types can have precision > 1 (vector masks); `~x` is a negation only when `TYPE_PRECISION == 1 && TYPE_UNSIGNED`.

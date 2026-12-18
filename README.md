@@ -61,6 +61,7 @@ All files write the path as `.ai/`. That is a placeholder for whatever name you 
 │   ├── contrib-git-tools/
 │   ├── test-results/
 │   ├── bugzilla/
+│   ├── sashiko-review/
 │   └── karpathy-guidelines/
 │
 ├── templates/           — Empty task templates. Never fill in task-specific data here.
@@ -83,6 +84,17 @@ All files write the path as `.ai/`. That is a placeholder for whatever name you 
 └── work/                — Task workspaces. One subdirectory per task.
     └── <task-name>/     — All notes, findings, and drafts for that task only.
 ```
+
+---
+
+## Review Standard
+
+Sashiko is an open-source LLM patch reviewer (`sashiko review --project gcc`). GCC
+maintainers recommend addressing the issues it finds before they comment on a patch.
+`skills/sashiko-review/` adapts its GCC review prompts (`projects/gcc/prompts/` and the
+stage prompts in `src/workflows/gcc_patch_review.rs`) to rs6000 work. It is loaded
+before the first edit and applied while writing, so the patch needs only a short final
+check. When Sashiko's GCC prompts change, update that skill.
 
 ---
 
@@ -111,7 +123,8 @@ Skills are loaded on demand — only when relevant to the current task.
 | Task type              | Suggested skills to load                          |
 |------------------------|---------------------------------------------------|
 | Implement builtin      | `rs6000-builtins`, `rtl-patterns`, `dejagnu`      |
-| Review patch           | `review-patch`, `rtl-patterns`                    |
+| Review patch           | `review-patch`, `sashiko-review`, `rtl-patterns`  |
+| Any code change        | `sashiko-review` (before the first edit)          |
 | Fix register bug       | `register-allocation`, `rtl-patterns`             |
 | Write optimization     | `optimization`, `rtl-patterns`                    |
 | Fix regression         | `regression-analysis`                             |

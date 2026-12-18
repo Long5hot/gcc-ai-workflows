@@ -32,6 +32,9 @@ Reuse existing iterators; list them with
   [(set_attr "type" "...") (set_attr "length" "8")])
 ```
 - `"&& 1"` splits as early as possible; `reload_completed` if hard regs are needed.
+- A split body that calls `gen_reg_rtx` must not run after reload: check `can_create_pseudo_p ()`,
+  or take the temporary from a `match_scratch` operand (`if (GET_CODE (operands[N]) == SCRATCH)`).
+- The split output preserves every clobber of the input pattern (`CA_REGNO`, CR) that its instructions still write.
 - `length` = bytes of the unsplit insn (4 per non-prefixed instruction).
 
 ## Attributes
@@ -44,3 +47,5 @@ Reuse existing iterators; list them with
 - A conditional iterator mode ANDs with the pattern condition; do not repeat it.
 - Every split output must match some `define_insn`.
 - `.md` edits regenerate `insn-*.cc`; rebuild with `make -C gcc` in the build dir.
+- A fix in an iterated pattern must hold for every mode the iterator produces; a change to one pattern must be checked against siblings using the same iterator.
+- `isa` gates must cover the ISA of every instruction an alternative emits, including after splitting.

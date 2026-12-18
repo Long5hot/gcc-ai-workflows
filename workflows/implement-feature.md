@@ -30,6 +30,8 @@ Record this list in `TASK.md` under "Affected Files".
 
 ## Step 4: Implement in order
 
+Load `sashiko-review` first. Add the siblings to the list in `TASK.md` (every mode, BE and LE, `-m32` and `-m64`,
+every overload variant), and write each file to its "While writing" rules.
 Follow this order to avoid forward references:
 
 1. `rs6000.opt` — option with `Mask(X) Var(rs6000_isa_flags)`; this generates `OPTION_MASK_X` and `TARGET_X` (if new ISA feature or option)
@@ -83,6 +85,11 @@ make check-gcc RUNTESTFLAGS="powerpc.exp"
 # Full bootstrap (required before submission)
 make bootstrap -j$(nproc)
 ```
+
+## Step 8b: Final check
+
+Run the `sashiko-review` "Final check" on the full diff. Fix every Critical, High and
+Medium issue before Step 9.
 
 ## Step 9: Write the commit message
 

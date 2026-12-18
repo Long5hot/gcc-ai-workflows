@@ -78,6 +78,17 @@ Write, modify, and debug RTL instruction patterns for the rs6000 machine descrip
 
 6. **Verify mode consistency.** Every operand's mode must be consistent. Mismatched modes lead to `unrecognizable insn` ICEs or wrong code.
 
+7. **Describe every side effect.** Set or clobber each hard register the template writes:
+   `(clobber (reg:GPR CA_REGNO))` for carrying instructions (`addic`, `subfic`, `sradi`...),
+   a CR `set` for record (dot) forms. A missing clobber is wrong-code.
+
+8. **Earlyclobber.** If a multi-instruction template writes an output before it has read
+   every input, mark the output `=&`.
+
+9. **Name.** `addv<mode>3`, `subv<mode>3`, `usubv<mode>3`, `mulv<mode>3`, `negv<mode>2` are
+   standard names for overflow-trapping arithmetic (`-ftrapv`). Do not use them for
+   non-trapping patterns.
+
 ### Writing a new define_expand
 
 Use a `define_expand` when:
@@ -87,6 +98,10 @@ Use a `define_expand` when:
 - Operand preparation (e.g., force_reg) is needed.
 
 The `define_expand` name is what `optabs` and GCC internals call. The underlying `define_insn` name is internal.
+
+- `gen_reg_rtx` only while `can_create_pseudo_p ()`; an expander that can be called after reload must check it.
+- Build RTL with `simplify_gen_*` or in canonical order (`rtl-canonical-forms`); do not modify an operand `rtx` in place, since it may be shared.
+- Vector lane numbers and byte offsets depend on endianness (`BYTES_BIG_ENDIAN`); handle BE and LE.
 
 ### Debugging pattern recognition failures
 
@@ -162,3 +177,6 @@ Full list with descriptions: `gcc/doc/md.texi`, table "PowerPC and IBM RS6000"; 
 - Forgetting `=` on the output constraint.
 - Using a predicate that accepts memory when the pattern does not handle it.
 - Not rebuilding after pattern changes (`make -C gcc` in the build dir regenerates the `insn-*.cc` files).
+- Missing `CA_REGNO` or CR clobber; missing earlyclobber (both wrong-code, Critical in `sashiko-review`).
+- Fixing one mode or one endianness and not the siblings of the same iterator or file.
+- A condition that checks a lower ISA than an instruction the template emits.

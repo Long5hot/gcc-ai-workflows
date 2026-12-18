@@ -92,6 +92,8 @@ Backport diff (after conflict resolution):
 
 ## Review Notes
 
+<!-- `sashiko-review` final check on the backported diff: siblings and invariants still hold on this branch. -->
+
 <!-- Notes from the review process. -->
 
 

@@ -62,6 +62,8 @@ Actual output:
 
 ## Implementation Plan
 
+<!-- Siblings to cover (`sashiko-review`, before editing): modes, comparison directions, signed/unsigned, BE/LE, -m32/-m64, sibling patterns/builtins/overloads. -->
+
 <!-- Steps to fix, in order. Check off as completed. -->
 
 - [ ]
@@ -95,6 +97,8 @@ Existing tests to re-run:
 
 
 ## Review Notes
+
+<!-- `sashiko-review`: one line per invariant the code relies on, with the code that proves it (file:function); final-check results. -->
 
 <!-- Notes from the patch review cycle. -->
 

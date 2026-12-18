@@ -4,7 +4,8 @@ description: Format, verify and mail a GCC patch to gcc-patches (subject tags, v
 ---
 # Skill: patch-submission
 
-Use after the commit exists. Message body rules: `commit-message` skill.
+Use after the commit exists and has passed the `sashiko-review` final check.
+Message body rules: `commit-message` skill.
 
 ## Subject
 `[PATCH] <component>: <title> [PR<n>]` — e.g. `[PATCH] rs6000: Fix vec_permx wrong-code [PR125138]`
@@ -49,3 +50,9 @@ git send-email --to=gcc-patches@gcc.gnu.org --cc=<maintainer> 0001-*.patch
 ```
 Maintainers: `grep -n 'rs6000/powerpc port' MAINTAINERS`.
 Backport: `git gcc-backport <hash>` (= `cherry-pick -x`), retest on the branch.
+
+## Sashiko findings
+GCC maintainers recommend addressing Sashiko's findings before they comment. For each finding on your patch:
+- Valid: fix it, re-run the `sashiko-review` final check, post `[PATCH v2]` listing the change.
+- False positive: reply with the code that rules it out (file, function, the lines), not with "it's harmless".
+When given the earlier versions, Sashiko checks v2 against v1 feedback: a v1 concern left unaddressed is raised again.

@@ -37,6 +37,7 @@ For GCC PowerPC backend tasks in this workspace:
 - Read only the functions needed — never entire source files.
 - Use FindSymbol and grep rather than reading whole files.
 - Search the repository before asking questions.
+- Before the first edit of any code change, load the sashiko-review skill and write to its rules; run its final check before handing over.
 ```
 
 ---
@@ -122,7 +123,8 @@ Use only what the current task needs:
 | Task | Skills to load |
 |------|---------------|
 | Implement builtin | `rs6000-builtins`, `rtl-patterns`, `dejagnu` |
-| Review a patch | `review-patch`, `rtl-patterns` |
+| Review a patch | `review-patch`, `sashiko-review`, `rtl-patterns` |
+| Any code change (load before editing) | `sashiko-review` |
 | Fix register bug | `register-allocation`, `rtl-patterns` |
 | Write optimization | `optimization`, `rtl-patterns` |
 | Fix regression | `regression-analysis` |
@@ -200,7 +202,7 @@ Update TASK.md with the current status, root cause, and next step.
 
 | What Bob reads | Approximate lines |
 |----------------|------------------|
-| `AGENTS.md` (always) | ~115 |
+| `AGENTS.md` (always) | ~155 |
 | `repo-map.md` (always) | ~170 |
 | One skill file | ~30–160 (`implement-feature`: ~440) |
 | Task workspace (`TASK.md`) | ~50–80 |

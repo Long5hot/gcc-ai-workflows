@@ -21,11 +21,13 @@ regression risk, and submission readiness.
 - Read the patch header and commit message.
 - Identify which files are modified.
 - Use `repo-map.md` to understand the role of each modified file.
-- Do not read unmodified files unless the patch references them.
+- Load the `sashiko-review` skill: its seven lenses, severity scale and proof rules apply to every review.
 
 ### 2. Read the affected functions
 - Use `FindSymbol` to locate changed functions. Read their full bodies.
-- Read only the context needed to evaluate correctness.
+- Also read unmodified code when a check needs it: sibling patterns, builtins and overloads
+  in the same file (symmetry), and every caller of a changed function (`git grep`) before
+  claiming a value can or cannot occur. Read nothing else.
 
 ### 3. Correctness checks
 
@@ -44,13 +46,21 @@ regression risk, and submission readiness.
 - Verify each new `UNSPEC_*` name is added to a `define_c_enum "unspec"` list and is not already used (`grep -n UNSPEC_<NAME> gcc/config/rs6000/*.md`).
 - Check that `define_expand` patterns set up RTL correctly before calling `emit_insn`.
 - Verify scratch registers are declared with correct constraints.
+- Every hard register the emitted instructions write is set or clobbered: `(clobber (reg:GPR CA_REGNO))` for carrying instructions, the CR field for record forms.
+- Earlyclobber `=&` on an output written before all inputs are read.
+- A split or expander that calls `gen_reg_rtx` cannot run after reload, or checks `can_create_pseudo_p ()`.
+- Pattern names `addv<mode>3`, `subv<mode>3`, `usubv<mode>3`, `mulv<mode>3`, `negv<mode>2` only for patterns that trap on overflow.
+- Vector lane numbers and `SUBREG` byte offsets are right on both BE and LE.
+
+**Symmetry (missed siblings are introduced bugs):**
+- The change covers every mode of the iterator, both comparison directions, signed and unsigned, BE and LE, `-m32` and `-m64`, and sibling patterns or builtins doing the same job.
 
 **Register allocation impact:**
 - Check whether new patterns introduce hard-register constraints that could increase spill pressure.
 - Verify that register classes referenced match `rs6000.h` definitions.
 
 **TARGET guard:**
-- Every new pattern that is ISA-specific must be guarded by a `TARGET_xxx` predicate in the condition field.
+- Every new pattern that is ISA-specific must be guarded by a `TARGET_xxx` predicate in the condition field, or by the `isa` attribute per alternative, at the ISA level of every instruction it emits.
 - Cross-check against `rs6000.opt` (where `Mask()` defines the flag), `rs6000-cpus.def` and `rs6000.h` for the correct flag.
 
 **Builtin-specific:**
@@ -73,6 +83,9 @@ regression risk, and submission readiness.
 - Test must use `dg-require-effective-target` if ISA-specific.
 - Test must include a `scan-assembler` or execution check; `dg-do compile` with no scan is insufficient for new codegen paths.
 - Check that the test actually exercises the new code path (verify the expected instruction appears).
+- The test fails without the fix; diagnostic directives sit on the reported line; size- or endian-dependent results have a selector; a PR test starts with `/* PR target/N */`.
+- Review the test's directives, not its code: odd or invalid code in a test is deliberate.
+- A scan count you derive from the diff is a prediction; say so.
 
 ### 7. Documentation
 - Verify `extend.texi` is updated for new builtins.
@@ -108,6 +121,11 @@ Produce a structured review with sections:
 7. **Bootstrap risk** — low / medium / high with rationale
 8. **Verdict** — OK / Needs changes / Not OK
 
+Each issue carries a Sashiko severity (`Critical`/`High`/`Medium`/`Low`, see `sashiko-review`),
+its trigger (RTL shape, mode, `-mcpu`, endianness, word size) and a suggested fix.
+For a reply on gcc-patches, use the plain-text inline format in `sashiko-review` instead.
+Every dismissed concern cites the code that rules it out.
+
 ---
 
 ## Common Pitfalls
@@ -117,3 +135,5 @@ Produce a structured review with sections:
 - Missing `rs6000-overload.def` entry for a new overloaded builtin.
 - Writing a test that compiles but does not scan for the expected output.
 - `.def` prototype types that do not match the named pattern's modes.
+- Dismissing a concern as "harmless", "a safe fallback" or "callers never do that" without code proof.
+- Reporting style or whitespace as a finding.

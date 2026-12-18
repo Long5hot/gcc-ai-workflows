@@ -46,6 +46,8 @@ Delete this instruction line before use.
 
 ## Implementation Plan
 
+<!-- Siblings to cover (`sashiko-review`, before editing): modes, comparison directions, signed/unsigned, BE/LE, -m32/-m64, sibling patterns/builtins/overloads. -->
+
 <!-- Steps in order. -->
 
 - [ ] Find similar existing implementation to model after
@@ -99,6 +101,8 @@ Function / pattern:
 
 
 ## Review Notes
+
+<!-- `sashiko-review`: one line per invariant the code relies on, with the code that proves it (file:function); final-check results. -->
 
 
 ## References

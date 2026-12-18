@@ -85,8 +85,13 @@ Before adding an optimization:
 
 - Every optimization must be proven correct for all affected modes.
 - For vector operations, check both big-endian and little-endian.
-- For floating-point, check NaN, Inf, and -0.0 behavior.
+- For floating-point, check NaN, Inf, and -0.0 behavior (`HONOR_NANS`, `HONOR_SIGNED_ZEROS`, `flag_trapping_math`, `flag_rounding_math`).
 - Write a test that fails without the optimization and passes with it.
+- `-fcompare-debug`: debug insns must not change a decision or a count. Scan with `NONDEBUG_INSN_P` (as `rs6000-p8swap.cc` does); never let iteration order of a pointer-keyed hash table decide output.
+- After rewriting an insn in a target pass: call `df_insn_rescan`, and drop or fix stale `REG_EQUAL`/`REG_EQUIV` notes.
+- Deleting or splitting an insn that can trap or has `REG_EH_REGION`: update the CFG (`delete_insn_and_edges`, `purge_dead_edges`).
+- A tentative change that fails is undone (`validate_change` group with `cancel_changes`).
+- Walks over def chains bound their depth or track visited nodes.
 
 ---
 

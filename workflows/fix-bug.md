@@ -43,7 +43,10 @@ Already `RESOLVED FIXED`: say so, show the fixing commit, stop.
 
 ## Step 5: Fix
 
+- Load `sashiko-review` before the first edit. List the siblings in `TASK.md` "Implementation Plan", then write to its "While writing" rules.
 - Minimal change at the root cause; follow the nearest similar code.
+- Fix the class, not the instance: check the same bug in sibling patterns, modes, comparison directions, BE/LE and `-m32`/`-m64`. A missed sibling is a review finding.
+- A new guard or bailout must remove the trigger, not narrow it; it must not also skip the cases the patch should handle.
 - Target-independent file (`combine.cc`, `simplify-rtx.cc`, `match.pd`): the change must be right for every target.
 - GNU style: tabs for each 8 columns, 80 columns.
 
@@ -71,8 +74,9 @@ contrib/compare_tests <baseline-build> <patched-build>
 ## Step 8: Finish
 
 1. Style: `git diff | contrib/check_GNU_style.py -` (`contrib-git-tools` skill; skip if modules are missing and say so).
-2. Commit message (`commit-message` skill): subject ends `[PR<N>]`, ChangeLog has `PR <component>/<N>`. Put it in `TASK.md`. Do not commit, push or send mail unless asked.
-3. Report: root cause, what changed (files), new test, what was validated and what was NOT RUN, commands for the user.
+2. `sashiko-review` "Final check" on the diff (siblings, invariant proofs, guards, test, message); fix Critical/High/Medium.
+3. Commit message (`commit-message` skill): subject ends `[PR<N>]`, ChangeLog has `PR <component>/<N>`. Put it in `TASK.md`. Do not commit, push or send mail unless asked.
+4. Report: root cause, what changed (files), new test, what was validated and what was NOT RUN, final-check concerns left open, commands for the user.
 
 ## Stop and report instead of patching when
 
