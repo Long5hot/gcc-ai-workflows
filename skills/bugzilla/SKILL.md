@@ -1,6 +1,6 @@
 ---
 name: bugzilla
-description: Fetch a GCC Bugzilla PR compactly (summary, keywords, target, comments, testcases) with bin/bz.py. Use whenever the prompt names a PR or bug number - "check bugzilla 123055", "check regression 123055", "regression analysis on 123055", "fix bug 123055", "PR123055".
+description: Fetch a GCC Bugzilla PR compactly (summary, keywords, target, comments, testcases) with bin/bz.py. Use whenever the prompt names a PR or bug number - "check bugzilla 123055", "check regression 123055", "regression analysis on 123055", "fix bug 123055", "PR123055"; or, with no number given, when the working directory is named by one (e.g. .../125389).
 ---
 # Skill: bugzilla
 
@@ -14,6 +14,10 @@ python3 .ai/bin/bz.py 123055 -c 4,7       # only comments 4 and 7
 python3 .ai/bin/bz.py 123055 -c 4 --full  # comment 4 untrimmed
 python3 .ai/bin/bz.py 123055 -a 64342     # save attachment to .ai/work/pr123055/
 ```
+No number in the prompt: use the nearest all-digit component of the current working
+directory (`/home/kishan/fsf-work/125389` or `.../125389/patched-gcc` → 125389; not
+`IBM-220884`). A number in the prompt wins. See "Bug Numbers" in `AGENTS.md`.
+
 Run the first form once. Do not re-fetch; do not use WebFetch on the bug page.
 
 ## Output

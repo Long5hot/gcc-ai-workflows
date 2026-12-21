@@ -152,6 +152,15 @@ Prompt names a PR or Bugzilla number ("check bugzilla 123055", "regression analy
 123055", "fix bug 123055", "PR123055"): run `python3 .ai/bin/bz.py <N>` first (see
 `bugzilla` skill), then do what the prompt asks using that data. Never ask the user to
 paste the report or testcase.
+
+Bug number from the working directory: when the prompt gives no number ("fix this bug",
+"check bugzilla", "regression analysis"), take the nearest component of the current
+working directory that is only digits as the GCC Bugzilla number: `/home/kishan/fsf-work/125389`
+→ 125389, `/Users/kishan/IBM-Work/BugZilla/124889` → 124889, and also from a directory
+inside it (`.../125389/patched-gcc` → 125389). A component with letters in it
+(`IBM-220884`) is not a GCC Bugzilla number. A number in the prompt wins over the
+directory. Record the number and where it came from in `TASK.md`; if the fetched summary
+does not match the task, stop and ask.
 "Fix bug <N>" means the whole of `workflows/fix-bug.md`: fetch, root cause, patch, test,
 commit message, within the Host Gate. An ICE follows `workflows/fix-ice.md`.
 

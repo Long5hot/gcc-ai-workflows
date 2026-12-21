@@ -15,7 +15,9 @@ Workspace with `vanila-gcc/` and `patched-gcc/` side by side: load the
 
 ## Step 0b: Bug report
 
-If the task has a PR number, fetch it: `python3 .ai/bin/bz.py <N>` (`bugzilla` skill).
+If the task has a PR number (from the prompt, or else the nearest all-digit component of
+the current working directory, e.g. `.../125389` → 125389; see "Bug Numbers" in
+`AGENTS.md`), fetch it: `python3 .ai/bin/bz.py <N>` (`bugzilla` skill).
 
 ---
 
