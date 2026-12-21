@@ -75,7 +75,7 @@ Tell Bob:
 Read .ai/AGENTS.md. I am starting a new task: <one sentence description>.
 ```
 
-Bob reads ~100 lines and is oriented on the project, coding style,
+Bob reads ~205 lines and is oriented on the project, coding style,
 and workflow. This is the full standing context cost.
 
 ---
@@ -207,12 +207,12 @@ Update TASK.md with the current status, root cause, and next step.
 
 | What Bob reads | Approximate lines |
 |----------------|------------------|
-| `AGENTS.md` (always) | ~155 |
+| `AGENTS.md` (always) | ~205 |
 | `repo-map.md` (always) | ~170 |
-| One skill file | ~30–160 (`implement-feature`: ~440) |
+| One skill file | ~35–215 (`implement-feature`: ~460) |
 | Task workspace (`TASK.md`) | ~50–80 |
 | A single function via `FindSymbol` | ~30–100 |
-| **Total per session** | **~400–550** |
+| **Total per session** | **~490–770** |
 
 Compare this to loading `rs6000.cc` in full: about **29,700 lines**.
 
