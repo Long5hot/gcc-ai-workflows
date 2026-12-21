@@ -1,6 +1,6 @@
 ---
 name: commit-message
-description: Write a GCC commit message: subject with [PRn], body, tab-indented ChangeLog with PR target/N lines.
+description: Write a GCC commit message for any target or the middle-end: subject with [PRn], body, tab-indented ChangeLog with PR <component>/N lines.
 ---
 # Skill: commit-message
 
@@ -29,15 +29,15 @@ and are suitable for submission to gcc-patches@gcc.gnu.org.
 
 gcc/ChangeLog:
 
-	PR target/<number>
-	* config/rs6000/<file>.cc (<function>): <change description>.
-	* config/rs6000/<file>.md (<pattern>): <change description>.
+	PR <component>/<number>
+	* <dir>/<file>.cc (<function>): <change description>.
+	* config/<cpu>/<file>.md (<pattern>): <change description>.
 	* doc/extend.texi (<node>): Document new builtin.
 
 gcc/testsuite/ChangeLog:
 
-	PR target/<number>
-	* gcc.target/powerpc/<test>.c: New test.
+	PR <component>/<number>
+	* gcc.target/<dir>/<test>.c: New test.
 ```
 Omit the `[PR…]` tag and `PR` lines when there is no Bugzilla PR.
 
@@ -46,38 +46,40 @@ Omit the `[PR…]` tag and `PR` lines when there is no Bugzilla PR.
 ## Rules
 
 ### Subject line
-- Start with the subsystem: `rs6000:`, `middle-end:`, `IRA:`, etc.
-- Keep it short; most rs6000 subjects are under 75 characters including the PR tag.
+- Start with the subsystem: the target's prefix (`rs6000:`, `aarch64:`, `i386:`, ...; copy
+  recent `git log` subjects for that directory), or `middle-end:`, `tree-optimization:`, `IRA:`, etc.
+- Keep it short: under about 75 characters including the PR tag.
 - If it fixes a PR, end with `[PR<number>]`.
 - Use imperative mood: "Add", "Fix", "Implement", not "Added", "Fixed".
 - Do not end with a period.
-- Be specific: "rs6000: Add Power10 vec_extracth builtin" not "rs6000: Fix bug".
+- Be specific: "<prefix>: Add <builtin>" or "<prefix>: Fix <what> on <condition>", not "<prefix>: Fix bug".
 
 ### Body
 - First paragraph: state **what** changed and **why** (motivation). Sashiko checks the message against the diff: every claim must hold for the code, including every mode, endianness and word size it says it handles.
 - Second paragraph (optional): state **how** it was implemented.
-- Third paragraph: state **how** it was tested. Only what actually ran; never invent a bootstrap/regtest result (Host Gate, `AGENTS.md`).
+- Third paragraph: state **how** it was tested. Only what actually ran; never invent a bootstrap/regtest result (Host Gate, `AGENTS.md`). The bootstrap runs last, after the message and patch notes are written (`AGENTS.md`, "Finishing Order"): fill this paragraph in when it has run, or leave `<TESTING: to be filled by user>`.
 - Separate paragraphs with blank lines.
 - Wrap at 72 characters.
 - Do not duplicate the ChangeLog entries in the body.
 
 ### ChangeLog entries
 - One `ChangeLog:` section per directory that has its own `ChangeLog` file (`gcc/`, `gcc/testsuite/`, `libgcc/`, ...).
-- For rs6000 work: `gcc/ChangeLog:` and `gcc/testsuite/ChangeLog:`.
+- Most compiler changes: `gcc/ChangeLog:` and `gcc/testsuite/ChangeLog:`.
 - Format: `\t* <file> (<symbol>): <action>.`
 - Use a tab (`\t`) for indentation — not spaces. The checker rejects spaces.
-- PR line: `\tPR <component>/<number>`, where component is the Bugzilla component (`target` for backend bugs, never `rs6000`).
+- PR line: `\tPR <component>/<number>`, where component is the Bugzilla component (`target` for backend bugs, never the
+  backend name such as `rs6000`).
 - Verify with `git gcc-verify` (see `patch-submission` skill).
 - ChangeLog entries live only in the commit message; never edit the `ChangeLog` files (they are generated from commit messages).
 - Use the actual function, pattern, or macro name as the symbol.
 - For new files: `* <file>: New file.`
-- For new tests: `* gcc.target/powerpc/<test>.c: New test.`
+- For new tests: `* gcc.target/<dir>/<test>.c: New test.` (or `gcc.dg/...`).
 - For documentation: `* doc/extend.texi (<node name>): Document ...`
 - Actions: "New function.", "New pattern.", "Add case for ...", "Fix ...", "Document.", "Removed.", "Update to ...", "Handle ...".
 
 ---
 
-## Example (real commit 9b8d4dd3ed3)
+## Example (an rs6000 commit, 9b8d4dd3ed3)
 
 ```
 rs6000: Fix vec_permx wrong-code [PR125138]
@@ -115,7 +117,7 @@ or the cover letter of a patch series.
 - Missing ChangeLog entries (every changed file must be listed).
 - Using spaces instead of tabs in ChangeLog entries.
 - Exceeding 72 characters in the body without wrapping.
-- Vague subject line ("Fix issue" instead of "rs6000: Fix vec_sel mask order on LE").
+- Vague subject line ("Fix issue" instead of naming what was wrong and where).
 - Describing implementation in the subject line (save details for the body).
 - Forgetting `gcc/testsuite/ChangeLog:` when tests are added.
 - Not mentioning the bootstrap/regression test result in the body.

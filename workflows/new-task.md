@@ -57,7 +57,16 @@ Fill in the **Summary** and **Task Name** fields immediately.
 
 ## Step 4: Load the relevant skills
 
-Refer to the skills table in `README.md` to choose which skills to load.
+Route the task first (`AGENTS.md`, "Target Routing") and record the result in `TASK.md`:
+- Which code it touches: one target (`gcc/config/<cpu>/`), or target-independent code.
+- One target: load that target's `<cpu>-target` skill (rs6000: `rs6000-target`), which
+  lists its topic skills. No skills for that target: say so; use the target-independent
+  skills, its code and its Sashiko code note.
+- Target-independent: middle-end skills first; then the targets the change can reach, and
+  each one's `<cpu>-target` skill.
+
+Then pick the target-independent skills for the task type from the skills table in `README.md`.
+Never apply a `<cpu>-` skill to another target's code.
 Load only the skills needed for this task.
 
 Do **not** load skills for topics you will not use in this task.
@@ -80,9 +89,14 @@ All task-specific notes, findings, code snippets, and drafts go in:
 
 You may create additional files in the workspace:
 - `TASK.md` — main task document (from template)
-- `notes.md` — scratch notes
-- `patch.diff` — working patch
+- `scratch.md` — scratch notes while working
+- `<task-name>.patch` — the patch (`git -C <src> diff`), once created
+- `notes/v<N>.md` — patch notes, written after the patch is created (`patch-notes` skill,
+  `templates/notes/TEMPLATE.md`)
 - `benchmark.md` — benchmark results
+
+Order at the end of every task (`AGENTS.md`, "Finishing Order"): verify with fast checks →
+`sashiko-review` final check → patch → patch notes → bootstrap last.
 
 ---
 

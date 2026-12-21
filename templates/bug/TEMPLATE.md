@@ -20,12 +20,20 @@ Delete this instruction line before use.
 <!-- In progress / Under review / Fixed / Closed -->
 
 
+## Target Routing
+
+<!-- AGENTS.md "Target Routing". Fill in before editing. -->
+- Code touched: <!-- one target: gcc/config/<cpu>/ | target-independent: files -->
+- Target skills loaded: <!-- e.g. rs6000-target, ...; "none exist for <cpu>" -->
+- Targets a target-independent change can reach, and why: <!-- optab/IFN expanders, canonical RTL, hook, cost, shared header -->
+
+
 ## Affected Files
 
 <!-- List files that are relevant to this bug. -->
 
-- [ ] `gcc/config/rs6000/`
-- [ ] `gcc/testsuite/gcc.target/powerpc/`
+- [ ] `gcc/config/<cpu>/` or the middle-end files
+- [ ] `gcc/testsuite/gcc.target/<dir>/` or `gcc.dg/`
 - [ ] `gcc/doc/`
 
 
@@ -48,7 +56,7 @@ Delete this instruction line before use.
 
 ```sh
 # Minimal compiler invocation to reproduce the bug.
-gcc -O2 -mcpu=XXXX <flags> test.c -S
+<build>/gcc/xgcc -B<build>/gcc/ -O2 <target options> <flags> test.c -S
 ```
 
 Expected output:
@@ -62,7 +70,7 @@ Actual output:
 
 ## Implementation Plan
 
-<!-- Siblings to cover (`sashiko-review`, before editing): modes, comparison directions, signed/unsigned, BE/LE, -m32/-m64, sibling patterns/builtins/overloads. -->
+<!-- Siblings to cover (`sashiko-review`, before editing): modes, comparison directions, signed/unsigned, each endianness and word size (rs6000: BE/LE, -m32/-m64), sibling patterns/builtins/overloads. -->
 
 <!-- Steps to fix, in order. Check off as completed. -->
 
@@ -81,13 +89,22 @@ Actual output:
 <!-- List all testcases. -->
 
 New test:
-- [ ] `gcc/testsuite/gcc.target/powerpc/<test>.c`
+- [ ] `gcc/testsuite/gcc.target/<dir>/<test>.c` (or `gcc.dg/`)
 
 Existing tests to re-run:
-- `make check-gcc RUNTESTFLAGS="powerpc.exp=<test>.c"`
+- `make check-gcc RUNTESTFLAGS="<exp>=<test>.c"`
+
+
+## Patch Notes
+
+<!-- After the patch is created: .ai/work/<task-name>/notes/v<N>.md (patch-notes skill). -->
+- [ ] Notes written:
 
 
 ## Bootstrap
+
+<!-- Last step, once, on the final patch: after verification, the sashiko-review final check,
+     the patch and the patch notes (AGENTS.md "Finishing Order"). -->
 
 <!-- Record bootstrap result. -->
 

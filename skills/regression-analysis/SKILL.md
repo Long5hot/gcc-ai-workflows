@@ -1,6 +1,6 @@
 ---
 name: regression-analysis
-description: Classify and root-cause a failing GCC test (new, pre-existing, flaky) from logs, assembly and RTL dumps.
+description: Classify and root-cause a failing GCC test for any target (new, pre-existing, flaky) from logs, assembly and RTL dumps.
 ---
 # Skill: regression-analysis
 
@@ -31,14 +31,14 @@ Every failure falls into one of these categories:
 
 ## Instructions
 
-Host Gate (`AGENTS.md`): reproducing, bisecting and dumping need a Power host and the
-user's approval. Otherwise analyse the logs and dumps the user provides.
+Host Gate (`AGENTS.md`): reproducing, bisecting and dumping need a host the Host Gate allows
+for the target, and the user's approval. Otherwise analyse the logs and dumps the user provides.
 
 ### Step 1: Reproduce the failure
 
 ```sh
 # Reproduce a single test, in <build> (AGENTS.md "Source and Build Trees")
-make -C <build> check-gcc RUNTESTFLAGS="powerpc.exp=failing-test.c"
+make -C <build> check-gcc RUNTESTFLAGS="<exp>=failing-test.c"
 ```
 
 Confirm the failure is reproducible before investigating.
@@ -47,7 +47,7 @@ Confirm the failure is reproducible before investigating.
 
 DejaGnu outputs for each failure:
 ```
-FAIL: gcc.target/powerpc/foo.c scan-assembler "xxland"
+FAIL: gcc.target/<dir>/foo.c scan-assembler "<insn>"
 ```
 
 Key failure types:
@@ -66,7 +66,7 @@ git bisect start
 git bisect bad <current-commit>
 git bisect good <last-known-good>
 # Let bisect guide you, run the test at each step
-make -C <build> -j$(nproc) && make -C <build> check-gcc RUNTESTFLAGS="powerpc.exp=failing-test.c"
+make -C <build> -j$(nproc) && make -C <build> check-gcc RUNTESTFLAGS="<exp>=failing-test.c"
 git bisect good/bad
 ```
 
@@ -75,7 +75,7 @@ If the failure predates the current work, classify as pre-existing.
 ### Step 4: Inspect the assembly output
 
 ```sh
-gcc -O2 -mcpu=powerXX <flags> failing-test.c -S -o /tmp/out.s
+<build>/gcc/xgcc -B<build>/gcc/ <the test's dg-options> failing-test.c -S -o out.s
 ```
 
 Compare the actual output against what `scan-assembler` expected.
@@ -84,7 +84,7 @@ This is the fastest way to understand why a scan failed.
 ### Step 5: Inspect the RTL
 
 ```sh
-<build>/gcc/xgcc -B<build>/gcc/ -O2 -mcpu=powerXX <flags> failing-test.c -S -fdump-rtl-all
+<build>/gcc/xgcc -B<build>/gcc/ <the test's dg-options> failing-test.c -S -fdump-rtl-all
 ls failing-test.c.*r.*        # one file per pass: <file>.<NNN>r.<pass>
 ```
 
@@ -117,11 +117,10 @@ In the task workspace, record:
 ---
 
 ## Relevant Source Files
-- `gcc/testsuite/gcc.target/powerpc/` — failing test source
+- The failing test (`gcc.target/<dir>/`, `gcc.dg/`, ...); route it (`AGENTS.md`, "Target Routing") and load the target's `<cpu>-target` skill for its files
 - `gcc/testsuite/lib/target-supports.exp` — effective-target definitions (check if target keyword is correct)
 - Relevant `.md` file — pattern that should have matched
-- `gcc/config/rs6000/rs6000.cc` — condition predicates, cost functions
-- `gcc/config/rs6000/rs6000-cpus.def` — ISA feature flags
+- The target's `<cpu>.cc` (conditions, costs) and CPU/ISA tables
 
 ---
 

@@ -1,14 +1,16 @@
 ---
 name: implement-feature
-description: Checklist for implementing an rs6000 feature or RTL optimization: where it belongs, files to touch, validation.
+description: Checklist for implementing a GCC feature or RTL optimization in any backend or the middle-end - where it belongs, minimal change set, combine/simplify-rtx interaction, canonical forms, validation. Target file sets live in <cpu>-implement-feature.
 ---
 # Skill: implement-feature
 
 Sashiko (wins on conflict, `AGENTS.md`): `.ai/reference/sashiko-gcc/maintainers/rtl-backend.md`, `.ai/reference/sashiko-gcc/maintainers/general.md`, `.ai/reference/sashiko-gcc/notes/rtl-optimization.md`, `.ai/reference/sashiko-gcc/notes/match-fold.md`.
 Load `sashiko-review` before the first edit; this skill does not repeat its rules.
+Target-independent method. Route the task first (`AGENTS.md`, "Target Routing"); the
+target's file set, ISA and builtin steps are in its skill (rs6000 → `rs6000-implement-feature`).
 
 ## Purpose
-Guide the implementation of new backend features and optimizations in the GCC rs6000 backend while following existing GCC conventions, minimizing change scope, and preserving optimization correctness.
+Guide the implementation of new backend features and optimizations in GCC while following existing GCC conventions, minimizing change scope, and preserving optimization correctness.
 
 ## When to Use
 - Adding a new instruction pattern
@@ -36,24 +38,12 @@ Search for the closest existing implementation before introducing anything new.
 
 Examples:
 
-- Instruction patterns
-  - `rs6000.md`
-  - `altivec.md`
-  - `vsx.md`
-  - `mma.md`
-  - `dfp.md`
-  - Other rs6000 feature `.md` files
+- Instruction patterns: the backend's `.md` files (`gcc/config/<cpu>/`).
+- Builtins: the backend's builtin tables and expanders.
+- Options: `<cpu>.opt` and the backend's CPU tables.
+- RTL optimizations: search where similar RTL transformations already exist.
 
-- Builtins
-  - `rs6000-builtins.def`
-  - `rs6000-builtin.cc`
-
-- Options
-  - `rs6000.opt`
-  - `rs6000-cpus.def`
-
-- RTL optimizations
-  - Search where similar RTL transformations already exist.
+The target's skill names its files (rs6000 → `rs6000-implement-feature`).
 
 Read the complete implementation first.
 
@@ -67,19 +57,8 @@ Do not invent a completely different implementation unless there is a strong tec
 
 Only modify files directly involved in the feature.
 
-Typical ISA feature:
-
-- `rs6000-cpus.def`
-- `rs6000.h`
-- `rs6000.opt`
-- `rs6000.cc`
-- Feature `.md`
-- `rs6000-builtins.def`
-- `rs6000-builtin.cc`
-- `rs6000-overload.def`
-- `extend.texi`
-- `invoke.texi`
-- tests
+Typical ISA feature: the target's option file, CPU tables, header, main `.cc`, feature
+`.md`, builtin files, `extend.texi`, `invoke.texi`, tests (the target's skill lists them).
 
 Typical optimization work:
 
@@ -131,7 +110,7 @@ Before writing code:
 
 - Read similar transformations.
 - Understand why the existing transformation exists.
-- Verify that the transformation is target independent or rs6000-specific.
+- Verify whether the transformation is target independent or specific to one target.
 
 Always verify:
 
@@ -177,7 +156,7 @@ Avoid producing RTL that simplify-rtx immediately rewrites.
 
 A change to a canonical form in `simplify-rtx.cc` or `combine.cc` must be checked against the
 patterns and `TARGET_RTX_COSTS` of several major backends (aarch64, arm, i386, riscv, avr)
-(`rtl-canonical-forms` skill). In target-independent code use `poly_int` predicates
+(`rtl-canonical-forms` skill; `AGENTS.md` "Target Routing" step 3). In target-independent code use `poly_int` predicates
 (`known_eq`, `maybe_eq`, `ordered_p`), not `.to_constant ()`.
 
 ---
@@ -257,33 +236,13 @@ Always add appropriate `TARGET_*` guards.
 
 ---
 
-## 9. ISA Features
+## 9. ISA Features and 10. Builtins
 
-For new ISA support:
-
-- Add the option in `rs6000.opt` with `Mask(X) Var(rs6000_isa_flags)`; that generates `OPTION_MASK_X` and `TARGET_X` (`option-files` skill)
-- Add the mask to the CPU mask sets in `rs6000-cpus.def`
-- Guard every pattern
-- Update CPU feature masks
-- Verify interactions with existing ISA levels
-
-Do not leave partially guarded code.
-
----
-
-## 10. Builtins
-
-Follow the `rs6000-builtins` skill.
-
-Verify:
-
-- builtin definition
-- overloads
-- expansion
-- documentation
-- folding
-- argument handling
-- pass-by-reference semantics where applicable
+Target-specific: the target's skill (rs6000 → `rs6000-implement-feature`,
+`rs6000-builtins`). In every target: guard every pattern, update the CPU feature tables,
+check interactions with the existing ISA levels, and never leave partially guarded code.
+For a builtin, verify: definition, overloads, expansion, documentation, folding, argument
+handling, and pass-by-reference semantics where applicable.
 
 ---
 
@@ -369,13 +328,13 @@ Inspect the dumps to verify that:
 
 ## 14. Validation
 
-Host Gate (`AGENTS.md`): build and test only on a Power host, after the user approves.
+Host Gate (`AGENTS.md`): build and test only where it allows, after the user approves.
 Otherwise list the commands for the user.
 
 Examples:
 
 ```
-make -C <build>/gcc rs6000.o
+make -C <build>/gcc <cpu>.o
 ```
 
 If machine descriptions changed, `make -C <build>/gcc` regenerates and rebuilds the `insn-*.cc` files.
@@ -383,30 +342,22 @@ If machine descriptions changed, `make -C <build>/gcc` regenerates and rebuilds 
 Run:
 
 ```
-make -C <build> check-gcc RUNTESTFLAGS="powerpc.exp=<test>"
+make -C <build> check-gcc RUNTESTFLAGS="<exp>=<test>"     # dejagnu skill: which .exp
 ```
 
 For optimization work:
 
 Run nearby optimization tests to ensure no regressions.
 
+These are the fast checks, repeated while developing. The full bootstrap comes last, once,
+after the `sashiko-review` final check, the patch and the patch notes (`AGENTS.md`,
+"Finishing Order"; `patch-notes`; `workflows/bootstrap.md`).
+
 ---
 
 # Relevant Source Files
 
-Backend:
-
-- `gcc/config/rs6000/rs6000.cc`
-- `gcc/config/rs6000/rs6000.md`
-- `gcc/config/rs6000/*.md`
-- `gcc/config/rs6000/predicates.md`
-- `gcc/config/rs6000/constraints.md`
-- `gcc/config/rs6000/rs6000-builtins.def`
-- `gcc/config/rs6000/rs6000-builtin.cc`
-- `gcc/config/rs6000/rs6000-overload.def`
-- `gcc/config/rs6000/rs6000.opt`
-- `gcc/config/rs6000/rs6000.h`
-- `gcc/config/rs6000/rs6000-cpus.def`
+Backend: `gcc/config/<cpu>/` (the target's skill lists the files).
 
 RTL Optimization:
 
@@ -427,7 +378,7 @@ Documentation:
 
 Testing:
 
-- `gcc/testsuite/gcc.target/powerpc/`
+- `gcc/testsuite/gcc.target/<dir>/` or `gcc.dg/` (`dejagnu`, "Where the test goes")
 
 ---
 

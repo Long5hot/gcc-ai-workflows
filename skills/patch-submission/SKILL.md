@@ -4,11 +4,13 @@ description: Format, verify and mail a GCC patch to gcc-patches (subject tags, v
 ---
 # Skill: patch-submission
 
-Use after the commit exists and has passed the `sashiko-review` final check.
+Use after the commit exists and has passed the `sashiko-review` final check, the patch
+notes are written (`patch-notes`), and the bootstrap and regression test ran last on the
+final code (`AGENTS.md`, "Finishing Order").
 Message body rules: `commit-message` skill.
 
 ## Subject
-`[PATCH] <component>: <title> [PR<n>]` — e.g. `[PATCH] rs6000: Fix vec_permx wrong-code [PR125138]`
+`[PATCH] <prefix>: <title> [PR<n>]` — the same prefix as the commit subject (`commit-message`)
 
 | Case | Tag | Thread |
 |------|-----|--------|
@@ -18,24 +20,24 @@ Message body rules: `commit-message` skill.
 
 ## Email body
 - What and why. One logical change per patch; split refactor from fix.
-- Testing line: `Bootstrapped and regtested on powerpc64le-linux-gnu with no regressions.` Write it only if that run happened; otherwise leave `<TESTING: to be filled by user>`. Add `powerpc64-linux-gnu` (BE) when endian-sensitive.
-- Non-target change (middle-end, match.pd, combine): test on ≥2 architectures.
+- Testing line: `Bootstrapped and regtested on <triplet> with no regressions.`, one per target that ran. Write it only if that run happened, on this exact patch; otherwise leave `<TESTING: to be filled by user>`. A change after the bootstrap needs a new bootstrap before this line is true. Add a big-endian triplet when the change is endian-sensitive and the target has both.
+- Non-target change (middle-end, match.pd, combine): test on ≥2 architectures, including the targets listed under `AGENTS.md` "Target Routing" step 3 where possible; name the ones tested.
 - Branch, if not trunk.
 - Body wrap 72. ChangeLog lines: checker limit 100, keep ≤80.
 
 ## ChangeLog block
 ```
 gcc/ChangeLog:
-	PR target/122431
-	* config/rs6000/altivec.md (*altivec_vsl<VI_char>_const_1): New
+	PR <component>/<n>
+	* config/<cpu>/<file>.md (<pattern>): New
 	define_insn.
 
 gcc/testsuite/ChangeLog:
-	PR target/122431
-	* gcc.target/powerpc/pr122431-1.c: New test.
+	PR <component>/<n>
+	* gcc.target/<dir>/pr<n>.c: New test.
 ```
 - Indent is one TAB. Paths relative to the ChangeLog's directory.
-- PR component = Bugzilla component: backend bugs are `target`, never `rs6000`.
+- PR component = Bugzilla component: backend bugs are `target`, never the backend's name.
 - Optional author line before the block: `YYYY-MM-DD  Name  <email>`.
 
 ## Commands
@@ -48,7 +50,7 @@ git gcc-style                         # GNU style check of HEAD
 git format-patch -1
 git send-email --to=gcc-patches@gcc.gnu.org --cc=<maintainer> 0001-*.patch
 ```
-Maintainers: `grep -n 'rs6000/powerpc port' MAINTAINERS`.
+Maintainers: `grep -n '<area>' MAINTAINERS` (a target: `grep -n '<cpu>.*port' MAINTAINERS`; rs6000: `rs6000-target`).
 Backport: `git gcc-backport <hash>` (= `cherry-pick -x`), retest on the branch.
 
 ## Sashiko findings

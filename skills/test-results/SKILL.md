@@ -31,12 +31,12 @@ gcc-testresults and renames the logs.
 ## Merge parallel results
 `contrib/dg-extract-results.sh [-t tool] sum-file... > merged.sum` (`make check -jN` already does this).
 
-## Re-run failures (Power host, ask first)
+## Re-run failures (Host Gate, ask first)
 | Script | Does |
 |--------|------|
 | `contrib/test_recheck -n <build>` | list the commands that would re-run only failed tests; drop `-n` to run |
 | `contrib/repro_fail <pattern> <file.log>` | re-execute the exact compile command of one test from a `.log`; `--debug` runs it under gdb |
-| `make check-gcc RUNTESTFLAGS="powerpc.exp=<test>.c"` | re-run named tests |
+| `make check-gcc RUNTESTFLAGS="<exp>=<test>.c"` | re-run named tests (`dejagnu`: which `.exp`) |
 
 ## Known-failure manifest
 `contrib/testsuite-management/validate_failures.py --build_dir=<build>`: compare failures

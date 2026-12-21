@@ -4,6 +4,8 @@ description: Read or change rs6000 cost models (rs6000_rtx_costs, rs6000_insn_co
 ---
 # Skill: rs6000-cost-tuning
 
+Entry point: `rs6000-target`.
+
 Costs decide between equivalent code sequences; they never make code correct. A cost
 change moves code generation for every program on every CPU that shares the table: treat
 it as a target-wide change. Read the `sashiko-review` "While writing" rules first.
@@ -16,7 +18,7 @@ it as a target-wide change. Read the `sashiko-review` "While writing" rules firs
 | `TARGET_INSN_COST` | `rs6000_insn_cost` (rs6000.cc) | cost of a recognized insn: combine, ifcvt, dse, cfgrtl and others via `insn_cost ()` |
 | `TARGET_ADDRESS_COST` | `hook_int_rtx_mode_as_bool_0` | every address costs 0 |
 | `TARGET_REGISTER_MOVE_COST` | `rs6000_register_move_cost` | IRA/LRA class choice |
-| `TARGET_MEMORY_MOVE_COST` | `rs6000_memory_move_cost` | IRA/LRA spill vs. register (`register-allocation` skill) |
+| `TARGET_MEMORY_MOVE_COST` | `rs6000_memory_move_cost` | IRA/LRA spill vs. register (`rs6000-register-allocation`) |
 | `TARGET_VECTORIZE_BUILTIN_VECTORIZATION_COST` | `rs6000_builtin_vectorization_cost` | per-statement vector costs |
 | `TARGET_VECTORIZE_CREATE_COSTS` | `rs6000_vectorize_create_costs` → `class rs6000_cost_data` | loop costs, density penalty, suggested unroll factor |
 | `struct processor_costs` | rs6000.h; tables `power8_cost`, `power9_cost`, `power10_cost`, ... in rs6000.cc | multiply/divide/FP latencies used by both cost hooks; cache sizes and prefetch streams set the `param_*` prefetch defaults |
@@ -46,7 +48,7 @@ cost; that is the most common cost bug in a new `.md` pattern.
    `allowing|rejecting combination of insns ...` with the original and replacement costs.
    It rejects a combination when both costs are > 0 and the new cost is higher. Expand and
    others: `-mdebug=cost` prints every `rs6000_rtx_costs` query (mode, outer code, total,
-   `speed`) to stderr, and the selected table at startup (`gcc-debugging` skill).
+   `speed`) to stderr, and the selected table at startup (`rs6000-target`, `gcc-debugging`).
 2. Change the narrowest thing: the pattern's `cost`/`num_insns`/`length`, or one case in
    `rs6000_rtx_costs`, before a table entry. A table entry affects every tuning that uses it.
 3. List the siblings in `TASK.md`: other modes, `-m32`/`-m64`, the CPUs sharing the table,
@@ -55,7 +57,7 @@ cost; that is the most common cost bug in a new `.md` pattern.
 4. Compare code generation before/after with the same flags, for every `-mcpu` the change
    can affect: baseline compiler vs. `<build>` (`vanila-build` vs. `patched-build` in the
    `parallel-workflow` layout). No baseline build: ask (`AGENTS.md`, "Source and Build Trees").
-5. Test (`dejagnu` skill): `scan-assembler` / `scan-assembler-not` with an explicit
+5. Test (`rs6000-dejagnu`): `scan-assembler` / `scan-assembler-not` with an explicit
    `-mdejagnu-cpu=`, plus `scan-rtl-dump` on the combine dump when the test is about a
    combine decision. Run the whole `powerpc.exp` as well: cost changes move other tests.
 6. Performance claims need measurements on Power hardware (SPEC or a benchmark the user

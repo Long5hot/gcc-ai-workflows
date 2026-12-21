@@ -43,14 +43,16 @@ Parallel workflow: YES
 2. **Build** `patched-build/` from it: `make -C patched-build/gcc -j$(nproc)` rebuilds
    `xgcc`/`cc1`. Never build the change anywhere else.
 3. **Test** with `patched-build/`: the new and affected tests run there
-   (`make -C patched-build check-gcc RUNTESTFLAGS="powerpc.exp=<test>.c"`).
+   (`make -C patched-build check-gcc RUNTESTFLAGS="<exp>=<test>.c"`; `dejagnu`: which `.exp`).
 4. **Code generation changed** (a `.md` pattern, cost, expander or anything that alters
    emitted assembly): for each affected testcase
    - compile it with the `vanila-build` compiler to get the baseline `.s`;
    - compile it with the `patched-build` compiler, same file and same flags, to get the new `.s`;
    - `diff -u` the two, and record in `TASK.md` that the difference is what the change
      intends and nothing else (commands under "Commands" below).
-5. Repeat 1-4 until correct. Bootstrap trees only after that (see below).
+5. Repeat 1-4 until correct. Then the `sashiko-review` final check, the patch, and the
+   patch notes (`patch-notes`, `.ai/work/<task>/notes/`).
+6. Last, once: the bootstrap trees (see below). Never bootstrap while still iterating.
 
 ## Rules
 
@@ -60,7 +62,7 @@ Parallel workflow: YES
 | `vanila-gcc/` | read only: the baseline. Never edit, commit, rebase or reset it |
 | `patched-build/` | builds and test runs for the change, new tests, iteration; reproducing, reducing (`reduce-testcase`) and debugging (`gcc-debugging`), in `patched-build/testcase/<task>/` |
 | `vanila-build/` | baseline only: compile a testcase for comparison, or produce baseline `.sum` files; never a work directory |
-| `*-bootstrap-build/` | only after the patch is final and passed in `patched-build/` |
+| `*-bootstrap-build/` | last, once: after the patch is final, passed in `patched-build/`, and the patch notes are written |
 
 - **Same base.** `patched-gcc` must be `vanila-gcc`'s commit plus the patch, nothing else.
   The two HEADs differ once the patch is committed, so compare bases, not HEADs:
@@ -98,7 +100,7 @@ For C++ use `xg++ -B<build>/gcc/`; it compiles with `-S`, but linking needs the 
 Rebuild and test the change:
 ```sh
 make -C patched-build/gcc -j$(nproc)
-make -C patched-build check-gcc RUNTESTFLAGS="powerpc.exp=pr<N>.c"
+make -C patched-build check-gcc RUNTESTFLAGS="<exp>=pr<N>.c"
 ```
 
 Regression comparison (`test-results` skill): run the same `make -k check` in both trees,
@@ -106,8 +108,8 @@ then
 ```sh
 contrib/compare_tests vanila-build patched-build      # from patched-gcc/
 ```
-After the patch is final: `make bootstrap -j$(nproc)` and `make -k check` in each
-bootstrap tree, then `compare_tests vanila-bootstrap-build patched-bootstrap-build`.
+After the patch is final and the notes are written (last step, once): `make bootstrap
+-j$(nproc)` and `make -k check` in each bootstrap tree, then `compare_tests vanila-bootstrap-build patched-bootstrap-build`.
 
 ## Pitfalls
 

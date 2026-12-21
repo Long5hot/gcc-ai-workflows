@@ -36,7 +36,7 @@ email, remote). Never run it; ask the user to.
 ## Other contrib scripts (rarely needed)
 | Script | Use |
 |--------|-----|
-| `download_prerequisites` | fetch GMP/MPFR/MPC/ISL into the source tree before a build (Power host; network) |
+| `download_prerequisites` | fetch GMP/MPFR/MPC/ISL into the source tree before a build (build host; network) |
 | `update-copyright.py` | yearly copyright bump; not for normal patches |
 | `check-params-in-docs.py` | compare `--help=params` with `params.texi` (needs a built compiler) |
 | `mdcompact/mdcompact.el` | Emacs: convert `define_insn` to compact syntax |

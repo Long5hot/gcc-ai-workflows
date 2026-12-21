@@ -1,6 +1,6 @@
 ---
 name: gcc-debugging
-description: Debug the compiler itself: find the cc1 command, read the ICE, locate the pass with dumps, -fdisable/-fdbg-cnt, gdb with GCC's hooks (pr, pt, pgg).
+description: Debug the compiler itself for any target: find the cc1 command, read the ICE, locate the pass with dumps, -fdisable/-fdbg-cnt, gdb with GCC's hooks (pr, pt, pgg).
 ---
 # Skill: gcc-debugging
 
@@ -15,8 +15,8 @@ being changed. Keep files in the work directory `reduce-testcase` names. A basel
 
 The driver (`xgcc`) runs `cc1`/`cc1plus`; debug those, not the driver.
 ```sh
-$B/gcc/xgcc -B$B/gcc/ -O2 -mcpu=power10 -S t.c -###     # print the commands, run nothing
-$B/gcc/xgcc -B$B/gcc/ -O2 -mcpu=power10 -S t.c -v       # print and run them
+$B/gcc/xgcc -B$B/gcc/ -O2 <target options> -S t.c -###     # print the commands, run nothing
+$B/gcc/xgcc -B$B/gcc/ -O2 <target options> -S t.c -v       # print and run them
 ```
 Or run the whole driver under gdb: `xgcc ... -wrapper gdb,--args` runs every
 subprogram under `gdb --args`.
@@ -74,7 +74,7 @@ Then run from `$B/gcc` (that is where gdb looks for `.gdbinit`); gdb prints
 `Successfully loaded GDB hooks for GCC`:
 ```sh
 cd $B/gcc
-gdb --args ./cc1 -fpreprocessed t.i -quiet -O2 -mcpu=power10 -o t.s   # the cc1 line from -###
+gdb --args ./cc1 -fpreprocessed t.i -quiet -O2 <target options> -o t.s   # the cc1 line from -###
 (gdb) break fancy_abort          # assert / unreachable
 (gdb) break internal_error       # every ICE, signals included
 (gdb) run
@@ -101,13 +101,10 @@ Debug a `cc1` built with `-O0 -g` when values show as `<optimized out>`: configu
 separate build with `CFLAGS='-O0 -g' CXXFLAGS='-O0 -g'` (and `--disable-bootstrap`).
 That is a new build: it needs the user's approval.
 
-## 5. rs6000 debug output
+## 5. Target debug output
 
-`-mdebug=<what>` prints rs6000 internals to stderr: `stack`, `arg`, `reg`, `addr`, `cost`,
-`target`, `builtin`, `all` (`common/config/rs6000/rs6000-common.cc`). `!name` turns one off
-(`-mdebug=all,!cost`). `-mdebug=cost` prints the selected cost table at startup, then wraps
-`rs6000_rtx_costs` and the address cost and prints each query (`rs6000-cost-tuning`).
-`-mdebug=reg` prints the register classes and modes chosen at startup.
+Some backends print their internals with a target option (rs6000: `-mdebug=`, see
+`rs6000-target`). Look in the target's `<cpu>.opt` and its `<cpu>-target` skill.
 
 ## Pitfalls
 - Debugging `xgcc` instead of `cc1`: the driver does not compile.

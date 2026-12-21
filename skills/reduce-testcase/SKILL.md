@@ -24,8 +24,8 @@ same for both.
 A reduction runs the compiler thousands of times.
 | Policy | Do |
 |--------|----|
-| `NO_BUILD` | write the script and the commands; the user runs them on a Power host |
-| `COMPILE_ONLY` | only a script that runs the existing PowerPC compiler with `-S`; ask first (long run) |
+| `NO_BUILD` | write the script and the commands; the user runs them on a host for the target |
+| `COMPILE_ONLY` | only a script that runs the existing compiler for the target with `-S`; ask first (long run) |
 | `ASK_FIRST` | ask, naming the command; wrong-code (it runs binaries) only here |
 
 ## Where
@@ -50,7 +50,7 @@ the reproduce command it is built from.
 
 ## 0. Reproduce first
 
-1. Run the failing compile exactly as reported (compiler, options, `-mcpu`, `-m32`/`-m64`)
+1. Run the failing compile exactly as reported (compiler, all options, target options)
    and capture what it prints.
 2. Write the **reproduce record** in `.ai/work/<task>/TASK.md`:
    - the exact command (absolute compiler path);
@@ -69,7 +69,7 @@ output before writing the script.
 
 ## 1. Preprocess with the failing options
 
-Macros depend on `-mcpu`, `-m64` and the rest, so preprocess with exactly the options that
+Macros depend on the target options and the rest, so preprocess with exactly the options that
 fail:
 ```sh
 $CC -B$B/gcc/ <failing options> -E pr.c -o pr.i       # C;  C++: xg++ ..., -o pr.ii
@@ -98,8 +98,8 @@ function and file):
 ```sh
 #!/bin/bash
 B=/abs/path/to/<build>
-timeout 60 $B/gcc/xgcc -B$B/gcc/ -O2 -mcpu=power10 -S pr.i -o /dev/null 2>err.txt
-grep -q 'internal compiler error: in rs6000_emit_move, at config/rs6000/rs6000.cc' err.txt
+timeout 60 $B/gcc/xgcc -B$B/gcc/ -O2 <target options> -S pr.i -o /dev/null 2>err.txt
+grep -q 'internal compiler error: in <function>, at <file>' err.txt   # from the reproduce record
 ```
 An ICE prints `internal compiler error: in <function>, at <file>:<line>`
 (`gcc_assert`, `gcc_unreachable`), `internal compiler error: Segmentation fault` (a
@@ -111,8 +111,8 @@ pass name.
 ```sh
 #!/bin/bash
 B=/abs/path/to/<build>
-timeout 60 $B/gcc/xgcc -B$B/gcc/ -O2 -mcpu=power10 -S pr.i -o pr.s 2>/dev/null || exit 1
-grep -q 'xxpermdi' pr.s                 # the bad instruction is still there
+timeout 60 $B/gcc/xgcc -B$B/gcc/ -O2 <target options> -S pr.i -o pr.s 2>/dev/null || exit 1
+grep -q '<bad insn>' pr.s               # the bad instruction is still there
 ```
 
 **Difference between two compilers** (baseline vs. `<build>`; `vanila-build` vs.
@@ -120,10 +120,10 @@ grep -q 'xxpermdi' pr.s                 # the bad instruction is still there
 ```sh
 #!/bin/bash
 V=/abs/path/to/<baseline-build> P=/abs/path/to/<build>
-FL="-O2 -mcpu=power10"
+FL="-O2 <target options>"
 timeout 60 $V/gcc/xgcc -B$V/gcc/ $FL -S pr.i -o v.s 2>/dev/null || exit 1
 timeout 60 $P/gcc/xgcc -B$P/gcc/ $FL -S pr.i -o p.s 2>/dev/null || exit 1
-grep -q 'mtvsrd' v.s && ! grep -q 'mtvsrd' p.s     # the specific change, not "files differ"
+grep -q '<insn>' v.s && ! grep -q '<insn>' p.s     # the specific change, not "files differ"
 ```
 
 **Wrong code** (C; runs binaries: `ASK_FIRST` only). The reduced program must stay free
@@ -212,5 +212,5 @@ leave directories in `/tmp` when interrupted.
 - Script greps only "error": reduces to a syntax error.
 - Script ignores the compiler's exit status on a crash in a different pass: reduces to a different ICE.
 - Relative compiler path: the script runs in a temporary directory, so it does not find the compiler.
-- Reducing with options other than the ones that fail (`-mcpu`, `-m32`, `-O`): reduces a different problem.
+- Reducing with options other than the ones that fail (target options, `-O`): reduces a different problem.
 - Wrong-code reduction without the UB checks: the result reads an uninitialized variable or overflows, and is not a bug.

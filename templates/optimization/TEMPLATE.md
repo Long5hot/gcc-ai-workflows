@@ -64,9 +64,17 @@ Flags:
      Which pattern or cost is wrong? -->
 
 
+## Target Routing
+
+<!-- AGENTS.md "Target Routing". Fill in before editing. -->
+- Code touched: <!-- one target: gcc/config/<cpu>/ | target-independent: files -->
+- Target skills loaded: <!-- e.g. rs6000-target, ...; "none exist for <cpu>" -->
+- Targets a target-independent change can reach, and why: <!-- optab/IFN expanders, canonical RTL, hook, cost, shared header -->
+
+
 ## Implementation Plan
 
-<!-- Siblings to cover (`sashiko-review`, before editing): modes, comparison directions, signed/unsigned, BE/LE, -m32/-m64, sibling patterns/builtins/overloads. -->
+<!-- Siblings to cover (`sashiko-review`, before editing): modes, comparison directions, signed/unsigned, each endianness and word size (rs6000: BE/LE, -m32/-m64), sibling patterns/builtins/overloads. -->
 
 - [ ] Identify the responsible pass (combine / peephole / IRA / target hook)
 - [ ] Find the code pattern in the relevant source file
@@ -102,13 +110,22 @@ Flags:
 
 ## Testing
 
-- [ ] New test: `gcc/testsuite/gcc.target/powerpc/<test>.c`
+- [ ] New test: `gcc/testsuite/gcc.target/<dir>/<test>.c` (or `gcc.dg/`)
 - [ ] Test verifies the optimization fires (`scan-assembler`)
 - [ ] Test verifies the optimization does not fire when invalid (`scan-assembler-not`)
 - [ ] Execution test verifying correctness (if applicable)
 
 
+## Patch Notes
+
+<!-- After the patch is created: .ai/work/<task-name>/notes/v<N>.md (patch-notes skill). -->
+- [ ] Notes written:
+
+
 ## Bootstrap
+
+<!-- Last step, once, on the final patch: after verification, the sashiko-review final check,
+     the patch and the patch notes (AGENTS.md "Finishing Order"). -->
 
 - [ ] Incremental build passes
 - [ ] Full bootstrap passes

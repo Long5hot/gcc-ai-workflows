@@ -54,7 +54,7 @@ such as `ROTATE` → `rotl<m>3` or `POPCOUNT` → `popcount<m>2`. Before writing
    gives the pattern name (`OPTAB_NL(usadd_optab, "usadd$a3", ...)`, `$a` = mode).
    `gcc/doc/md.texi`, node "Standard Names", says what the pattern must do and whether it
    may `FAIL`.
-2. **Find it in every backend**, not only rs6000. Pattern names are often built by
+2. **Find it in every backend**, not only the one you work on. Pattern names are often built by
    iterators (aarch64 has `"<su_optab>s<addsub><mode>3"`, not `"usadd<mode>3"`), so one grep
    is not enough:
    ```sh
@@ -78,16 +78,16 @@ such as `ROTATE` → `rotl<m>3` or `POPCOUNT` → `popcount<m>2`. Before writing
 5. **Check it works** (Host Gate for every compile):
    - The rule fires: `-fdump-tree-<pass>-folding` shows `Applying pattern match.pd:<line>`,
      and the new form is in `-fdump-tree-optimized`.
-   - It expands to the target's pattern: `-fdump-rtl-expand`, then the assembly, on rs6000
-     with and without the ISA that provides the pattern (e.g. `-mcpu=power8` vs.
-     `-mcpu=power10`).
-   - Other targets: compile the test with at least one other target that has the pattern
-     (x86_64 or aarch64) and one that does not. That needs cross compilers: ask the user, or
-     list the commands and say in the patch mail which targets were checked.
+   - It expands to each listed target's pattern: `-fdump-rtl-expand`, then the assembly,
+     with and without the ISA option that provides the pattern. For a target with skills,
+     use its `<cpu>-target` skill for the options (`AGENTS.md`, "Target Routing" step 3).
+   - Cover at least one target that has the pattern and one that does not. Targets other
+     than the host's need cross compilers: ask the user, or list the commands and say in the
+     patch mail which targets were checked.
    - Tests: a target-independent test in `gcc.dg/` guarded by effective targets
      (`target-supports.exp`, e.g. the `vect_*` keywords) or `{ target { ... } }` selectors,
-     plus a `gcc.target/powerpc/` assembler test when rs6000 code generation is the point.
-     Regression-test rs6000 (`make check-gcc`) with and without the patch.
+     plus a `gcc.target/<dir>/` assembler test when one target's code generation is the point.
+     Regression-test (`make check-gcc`) with and without the patch on each target you can.
 
 ## Pitfalls
 - A general identity goes in `match.pd`, not as an ad-hoc fold in `fold-const.cc` or a pass-local folder.

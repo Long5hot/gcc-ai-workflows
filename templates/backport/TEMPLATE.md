@@ -81,10 +81,19 @@ Backport diff (after conflict resolution):
 - [ ] Testcase from upstream commit included (or adapted)
 - [ ] Test passes on the release branch
 - [ ] No new failures on the release branch
-- [ ] Run: `make check-gcc RUNTESTFLAGS="powerpc.exp"`
+- [ ] Run: `make check-gcc RUNTESTFLAGS="<exp>"` (the target's suite; rs6000: `powerpc.exp`)
+
+
+## Patch Notes
+
+<!-- After the patch is created: .ai/work/<task-name>/notes/v<N>.md (patch-notes skill). -->
+- [ ] Notes written:
 
 
 ## Bootstrap
+
+<!-- Last step, once, on the final patch: after verification, the sashiko-review final check,
+     the patch and the patch notes (AGENTS.md "Finishing Order"). -->
 
 - [ ] Incremental build passes on release branch
 - [ ] Full bootstrap passes on release branch (if required by release policy)

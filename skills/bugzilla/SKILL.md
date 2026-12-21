@@ -24,7 +24,7 @@ Run the first form once. Do not re-fetch; do not use WebFetch on the bug page.
 
 ## Then
 1. Testcase in a comment: write it to `.ai/work/pr<N>/pr<N>.c` yourself (use `-c N --full` if it was cut). Testcase as attachment: `-a <id>`.
-2. Take compiler options, `-mcpu`, failing revision (`rNN-...`) and expected/actual output from the comments.
+2. Take compiler options (target options too), the target triplet, failing revision (`rNN-...`) and expected/actual output from the comments.
 3. Continue with the task the prompt named:
 
 | Prompt | Next |

@@ -1,4 +1,4 @@
-# AGENTS.md — GCC PowerPC Backend Development
+# AGENTS.md — GCC Development (target-routed skills)
 
 Standing instructions for every task. Do not modify for task-specific work.
 
@@ -17,12 +17,14 @@ Resolve it as the directory that contains this file; `bin/env-check.sh` prints i
 ## Repository
 
 GCC trunk (version 17.0.0). C/C++ source. GNU Autotools build system.
-Focus: **rs6000 (PowerPC/POWER) backend** exclusively.
+The framework covers the middle-end and every target. Target-specific skills exist for
+**rs6000 (PowerPC/POWER)**; other targets use the target-independent skills plus their
+Sashiko notes ("Target Routing" below).
 
 Out of scope: Ada, COBOL, D, Go, Fortran, JIT frontend, libstdc++, libgomp,
 libquadmath, libsanitizer, libffi, libobjc, zlib.
-A change that does reach outside rs6000 (middle-end, front ends, libraries, other
-targets) follows the Sashiko notes for those paths: `.ai/reference/sashiko-gcc/INDEX.md`.
+Any path, in or out of scope, follows the Sashiko notes `.ai/reference/sashiko-gcc/INDEX.md`
+maps it to.
 
 ---
 
@@ -30,10 +32,53 @@ targets) follows the Sashiko notes for those paths: `.ai/reference/sashiko-gcc/I
 
 | Path | Purpose |
 |------|---------|
-| `gcc/config/rs6000/` | All rs6000 backend source and machine descriptions |
-| `gcc/testsuite/gcc.target/powerpc/` | PowerPC-specific DejaGnu tests |
+| `gcc/` | Compiler middle-end (GIMPLE passes, `match.pd`, optabs, expand, recog, combine, simplify-rtx, IRA/LRA) |
+| `gcc/config/<cpu>/`, `gcc/common/config/<cpu>/` | One backend per directory (`<cpu>` = `cpu_type` in `gcc/config.gcc`) |
+| `gcc/testsuite/gcc.target/<dir>/` | Target tests (`<dir>` is not always `<cpu>`: rs6000 → `powerpc`) |
+| `gcc/testsuite/gcc.dg/`, `g++.dg/`, `c-c++-common/` | Target-independent tests |
 | `gcc/doc/` | GCC documentation (Texinfo) |
-| `gcc/` | Compiler middle-end (optabs, recog, combine, simplify-rtx, ira, lra) |
+
+---
+
+## Target Routing (which skills to load)
+
+Skill names say what they cover:
+- **No prefix** (`rtl-patterns`, `dejagnu`, `match-pd`, ...): target-independent GCC. No
+  target's rules.
+- **`<cpu>-` prefix** (`rs6000-target`, `rs6000-rtl-patterns`, ...): only that target.
+  `<cpu>-target` is the entry point and lists the others.
+- Never apply one target's skill to another target's code.
+
+Targets with skills: **rs6000** (`gcc/config/rs6000/`, `gcc/common/config/rs6000/`,
+`libgcc/config/rs6000/`, tests `gcc.target/powerpc/` and `g++.target/powerpc/`, triplets
+`powerpc*-*-*` and `rs6000-*-*`). Every other target: no skills here yet. Use the
+target-independent skills, that target's Sashiko code note (`config-<cpu>` in `INDEX.md`,
+when built), its own nearby code, and `gcc/doc/md.texi`, and tell the user that no
+target skills exist for it.
+
+**1. Find what the task touches.** From the files to change; for a bug, from where the root
+cause is, not from where it shows. The Bugzilla `target` field and component are hints:
+an ICE on powerpc can be a middle-end bug.
+
+**2. Change only inside one target** (`gcc/config/<cpu>/`, its tests): load the task's
+target-independent skills and that target's `<cpu>-target` skill, then its topic skills.
+
+**3. Change in target-independent code** (`gcc/*.cc`, `match.pd`, `tree-*`, `gimple-*`,
+optabs, expand, RTL passes, `gcc/config/*.h` shared by several targets):
+1. First the middle-end itself: the target-independent skills and the Sashiko notes for
+   those files. Get the change right on its own terms before looking at any backend.
+2. Then list in `TASK.md` the targets the change can reach, and why: an optab or internal
+   function whose expanders differ (`match-pd`, "every target"), a canonical RTL form the
+   patterns depend on (`rtl-canonical-forms`), a target hook it calls (`target-hooks`), a
+   cost decision (`TARGET_RTX_COSTS`/`TARGET_INSN_COST`), or shared `gcc/config/` headers
+   (`tm_file` in `gcc/config.gcc`).
+3. For each listed target: with skills, load its `<cpu>-target` skill and check its
+   patterns and hooks with them; without skills, read its code and Sashiko code note
+   directly. Always include rs6000 when it is on the list; never only rs6000.
+
+**4. Tests follow the code:** a target-independent change gets a `gcc.dg/` (or
+`g++.dg/`, `c-c++-common/`) test guarded by effective targets; a target's code generation
+gets a `gcc.target/<dir>/` test.
 
 ---
 
@@ -45,18 +90,24 @@ sh .ai/bin/env-check.sh     # read-only
 Obey the `policy=` line it prints. Every `configure`, `make`, test or compiler
 command in any skill, workflow or template is conditional on it.
 
+The policies, as `env-check.sh` decides them for rs6000 (Power hosts):
+
 | Policy | Meaning | Allowed | Forbidden |
 |--------|---------|---------|-----------|
 | `NO_BUILD` | not a Power host, no PowerPC compiler | read, grep, edit, git, `bin/bz.py`, host-independent `contrib/` scripts | configure, make, bootstrap, `make check`, building a cross compiler, compiling tests |
 | `COMPILE_ONLY` | not a Power host, PowerPC compiler already exists | the above, plus that compiler with `-S` on single files | configure, make, bootstrap, `make check`, running test binaries |
 | `ASK_FIRST` | Power host | everything, after the user approves that specific action | starting any build or test run unasked |
 
-- The host's own `gcc`/`cc` does not target PowerPC. Never use it to check rs6000 code generation.
+- The host's own `gcc`/`cc` targets the host only. Never use it to check another target's code
+  generation (on a non-Power host it cannot check rs6000).
 - Never install packages or build a cross compiler unless the user asks.
-- Forbidden step: do not attempt it and do not substitute something else. Write the exact commands under "Run on a Power host:" for the user, and continue with the work that is allowed.
+- Forbidden step: do not attempt it and do not substitute something else. Write the exact commands under "Run on a <target> host:" (e.g. "Run on a Power host:") for the user, and continue with the work that is allowed.
 - Never report a build or test as done unless it ran in this session. Record it as `NOT RUN (host)` in `TASK.md`.
 - `ASK_FIRST`: ask once per action, naming the command. Approval of an incremental build does not cover a bootstrap or `make check`.
 - Script unavailable: run `uname -sm`. Anything other than `ppc64le`, `ppc64` or `AIX` is `NO_BUILD`.
+- `env-check.sh` knows Power hosts only. A build or test for any other target needs a host of
+  that target or a cross compiler the user names: treat it as `NO_BUILD` until the user says
+  otherwise, and hand over the commands. Never use a compiler for one target to check another.
 
 ---
 
@@ -146,8 +197,8 @@ short "Final check". The rules below apply to every edit.
 The Host Gate always applies. When a skill contradicts Sashiko, follow Sashiko and tell
 the user which skill needs fixing.
 - Bug classes, worst first: wrong-code, ICE, `-fcompare-debug` divergence, host memory safety, compile-time hog. Formatting is not a finding.
-- Fix every sibling: both comparison directions, every mode of the iterator, BE and LE, `-m32` and `-m64`, sibling patterns and builtins. A missed sibling counts as a bug the patch introduces.
-- `.md` patterns: clobber every hard register written (`CA_REGNO`, CR fields), earlyclobber `=&` where needed, `can_create_pseudo_p ()` before `gen_reg_rtx` in splits, the ISA guard covers every emitted instruction.
+- Fix every sibling: both comparison directions, every mode of the iterator, BE and LE, every word size (`-m32`/`-m64`), sibling patterns and builtins. A missed sibling counts as a bug the patch introduces.
+- `.md` patterns: clobber every hard register written (carry, flags, condition registers), earlyclobber `=&` where needed, `can_create_pseudo_p ()` before `gen_reg_rtx` in splits, the ISA guard covers every emitted instruction. Each target's registers: its `<cpu>-` skills.
 - "Impossible" means proven by code: a dominating check, or every caller checked with `git grep`. Not "callers never do that".
 
 ## Patch Philosophy
@@ -156,18 +207,40 @@ the user which skill needs fixing.
 - Preserve backward compatibility unless explicitly breaking it.
 - Document non-obvious decisions in comments at the point of use.
 - Keep unrelated cleanups in a separate patch.
-- Patches must bootstrap and pass regression tests on a Power host before submission. Under `NO_BUILD` that is the user's step: hand over the commands.
+- Patches must bootstrap and pass regression tests before submission, on a host of the target they change (for a middle-end change, at least one target, and the targets listed under "Target Routing" step 3 where the user can test them). The bootstrap is the final check, done once ("Finishing Order" below). Under `NO_BUILD` that is the user's step: hand over the commands.
+
+## Finishing Order (bootstrap last, notes after the patch)
+
+1. **Develop and verify** with the fast checks only, as often as needed: incremental build
+   (`make -C <build>/gcc`), the new test, the affected `.exp`, assembly or dump comparisons.
+   No bootstrap at this stage: a bootstrap takes hours and proves nothing while the change
+   is still moving.
+2. **Confirm the change is correct:** the tests pass, the `sashiko-review` "Final check" is
+   done and every Critical/High/Medium finding is fixed.
+3. **Create the patch:** commit message (`commit-message`) and the patch itself (a commit,
+   or `git diff` saved in the task workspace; commit only when the user asks).
+4. **Write the patch notes** in `.ai/work/<task-name>/notes/` (`patch-notes` skill): what
+   changed, why each change was needed, tests, what was validated and what was NOT RUN.
+5. **Bootstrap and full regression test, last** (`workflows/bootstrap.md`), once, on the
+   final code. Then record the result in the notes, `TASK.md` and the commit message's
+   testing paragraph.
+
+If the code changes after the bootstrap (a review finding, a v2), repeat from step 1 on the
+new code and bootstrap again at the end; never bootstrap an intermediate version. The Host
+Gate applies to every build and test step.
+
+---
 
 ## Testing Philosophy
 
 - Every functional change requires at least one new DejaGnu testcase.
-- Tests live in `gcc/testsuite/gcc.target/powerpc/`.
+- Tests live where "Target Routing" step 4 puts them: `gcc.target/<dir>/` for a target, `gcc.dg/` and friends for target-independent code.
 - Tests must be self-contained and not depend on external state.
 - Use `dg-require-effective-target` to guard ISA-specific tests.
 - Use `scan-assembler` to verify code generation; use execution tests for correctness.
 - A test that can be compile-only should be compile-only.
 - A test added for a fix fails without the fix: its scan cannot match the old output.
-- A PR test names the PR before the code: `/* PR target/NNNNNN */`.
+- A PR test names the PR before the code: `/* PR <component>/NNNNNN */` (`target` for backend bugs).
 - Results that depend on type size or endianness carry a selector (`lp64`, `ilp32`, `le`, `be`).
 
 ## Documentation Philosophy
@@ -182,16 +255,19 @@ the user which skill needs fixing.
 ## Default Development Workflow
 
 0. Run the Host Gate check.
-1. Read `repo-map.md` to locate relevant files.
+1. Read `repo-map.md` to locate relevant files; route the task ("Target Routing") and load the `<cpu>-target` skill of each target it touches.
 2. Search the repository for similar existing implementations before writing new code.
 3. Read only the functions needed — not entire files.
 4. Load only the skills relevant to the current task, plus `sashiko-review` for any code change; read the Sashiko notes `INDEX.md` maps the files you will change to.
-5. Before editing, list in `TASK.md` the siblings the change must cover (modes, directions, BE/LE, `-m32`/`-m64`, sibling patterns and builtins).
+5. Before editing, list in `TASK.md` the siblings the change must cover (modes, directions, BE/LE, word sizes, sibling patterns and builtins) and, for target-independent code, the targets it can reach.
 6. Implement the minimal correct change, applying the `sashiko-review` "While writing" rules; record each invariant you rely on with the code that proves it.
 7. Write or update the testcase.
-8. Update documentation if required; run the `sashiko-review` "Final check".
-9. Build and test only as the Host Gate allows; otherwise list the commands for the user.
-10. Write the commit message using the `commit-message` skill.
+8. Update documentation if required.
+9. Verify with incremental builds and the affected tests only, as the Host Gate allows (otherwise list the commands for the user); no bootstrap yet.
+10. Run the `sashiko-review` "Final check"; fix its findings and re-verify.
+11. Create the patch: commit message (`commit-message` skill) and patch.
+12. Write the patch notes in `.ai/work/<task-name>/notes/` (`patch-notes` skill).
+13. Last: bootstrap and full regression test, once, on the final code (`workflows/bootstrap.md`); record the result in the notes and the commit message. ("Finishing Order")
 
 ---
 
@@ -200,5 +276,5 @@ the user which skill needs fixing.
 - Search before asking. Inspect the repository before making assumptions.
 - Read only what is needed. Prefer `FindSymbol` and `grep` over full file reads.
 - Never modify `AGENTS.md`, skills, templates, or workflows for a specific task.
-- All task-specific notes go in `.ai/work/<task-name>/`.
+- All task-specific notes go in `.ai/work/<task-name>/`; the after-patch notes go in its `notes/` subdirectory.
 - When a result is uncertain, re-inspect the source.

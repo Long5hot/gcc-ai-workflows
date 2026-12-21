@@ -17,13 +17,15 @@ expand → vregs → subreg1 → [swaps] → cse1 → fwprop1 → cprop → ce1 
 → pro_and_epilogue → dse2 → peephole2 → ce3 → cprop_hardreg
 → [pcrel_opt] → sched2 → final
 ```
-`[...]` = rs6000 passes from `gcc/config/rs6000/rs6000-passes.def`.
+`[...]` = target passes, inserted from the backend's `gcc/config/<cpu>/<cpu>-passes.def`
+(the ones shown are rs6000's; other targets insert their own or none). `-fdump-passes`
+prints the real list for the options used.
 Repeated passes take a numeric suffix in the dump name: `cprop1`, `late_combine1`, `late_combine2`.
 
 ## Facts
 - `simplify-rtx.cc` is a library, not a pass; combine, cse, fwprop call it.
 - LRA runs as pass `reload`: dump is `-fdump-rtl-reload`. There is no `-fdump-rtl-lra`.
-- rs6000 is IRA + LRA; it never falls back to the classic reload pass (`reload.cc`). `reload_completed`, `TARGET_SECONDARY_RELOAD` and the `reload_*` patterns are still live: LRA uses them (`register-allocation` skill).
+- Most targets use IRA + LRA; a few still use the old reload (`TARGET_LRA_P`). `reload_completed` and `TARGET_SECONDARY_RELOAD` are live with LRA too (`register-allocation` skill).
 - `define_split` runs in `split1`..`split5` and inside combine; `define_peephole2` only in `peephole2` (hard regs; `match_scratch` allowed).
 - Pseudos before `ira`; hard registers after `reload`.
 

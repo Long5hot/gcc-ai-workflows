@@ -17,7 +17,7 @@ Confirm that the upstream commit message describes a fix that meets these criter
 ## Step 2: Identify the upstream commit
 
 ```sh
-git log --oneline --grep="<keywords>" gcc/config/rs6000/
+git log --oneline --grep="<keywords>" -- <paths the fix touched>     # e.g. gcc/config/<cpu>/
 ```
 
 Record the commit hash and subject in `TASK.md`.
@@ -53,7 +53,7 @@ If conflicts occur:
 
 ## Step 5: Test the backport
 
-Host Gate (`AGENTS.md`): Power host only, after the user approves.
+Host Gate (`AGENTS.md`): a host of the target only, after the user approves.
 
 ```sh
 cd <build>          # the release branch's build tree (AGENTS.md "Source and Build Trees")
@@ -61,19 +61,21 @@ cd <build>          # the release branch's build tree (AGENTS.md "Source and Bui
 make -j$(nproc)
 
 # Run relevant tests
-make check-gcc RUNTESTFLAGS="powerpc.exp=<affected-test>.c"
+make check-gcc RUNTESTFLAGS="<exp>=<affected-test>.c"
 
-# Run the full PowerPC suite
-make check-gcc RUNTESTFLAGS="powerpc.exp"
+# Run the target's whole suite (rs6000: powerpc.exp)
+make check-gcc RUNTESTFLAGS="<exp>"
 ```
 
 Compare results against the release branch baseline (before the backport).
 No new failures should be introduced.
 
-## Step 6: Bootstrap (if required)
+## Step 6: Bootstrap (if required) — after Step 7 and the notes
 
-Release branch patches that touch core files should be bootstrapped.
-Follow the `bootstrap` workflow.
+Release branch patches that touch core files should be bootstrapped. Do it last, once, on
+the final backport: after the commit message (Step 7) and the patch notes
+(`patch-notes`, `.ai/work/<task-name>/notes/`), before Step 8. Follow the `bootstrap`
+workflow.
 
 ## Step 7: Write the commit message
 
@@ -85,6 +87,6 @@ Check with `git gcc-verify`.
 ## Step 8: Submit for approval
 
 Ask for approval on `gcc-patches@gcc.gnu.org`; name the target branch in the mail (`patch-submission` skill).
-CC the Release Manager and rs6000 maintainers.
+CC the Release Manager and the maintainers of the areas changed (`MAINTAINERS`).
 Include the test results summary.
 Record the mailing list URL in `TASK.md`.

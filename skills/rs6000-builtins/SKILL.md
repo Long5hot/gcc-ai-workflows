@@ -4,6 +4,8 @@ description: Add, change or debug an rs6000 built-in function or vec_* overload 
 ---
 # Skill: rs6000-builtins
 
+Entry point: `rs6000-target`.
+
 Authoritative syntax: the header comments of `gcc/config/rs6000/rs6000-builtins.def`
 and `rs6000-overload.def` (type abbreviations, attributes, const-int ranges). Read them.
 
@@ -42,11 +44,11 @@ Generated enums: `RS6000_BIF_<ID>`, `RS6000_OVLD_<ID>`.
 - `<BIF_ID>` must exist in `rs6000-builtins.def`.
 
 ## Add a builtin
-1. Write or find the pattern (`rtl-patterns` skill).
+1. Write or find the pattern (`rtl-patterns`, `rs6000-rtl-patterns`).
 2. Add the entry under the right stanza, next to similar entries.
 3. Expansion is automatic: `rs6000_expand_builtin` uses the entry's pattern. Edit `rs6000-builtin.cc` only for special handling (existing attribute, or a `case RS6000_BIF_<ID>:`).
 4. Overloaded: add instances in `rs6000-overload.def`.
-5. Document in `gcc/doc/extend.texi` (`documentation` skill); test (`dejagnu` skill).
+5. Document in `gcc/doc/extend.texi` (`rs6000-documentation`); test (`rs6000-dejagnu`).
 6. Rebuild with `make -C <build>/gcc`; the generator reruns automatically.
 
 ## Investigate a builtin

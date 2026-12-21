@@ -1,21 +1,15 @@
 ---
 name: rtl-patterns
-description: Write or debug rs6000 define_insn/define_expand patterns: predicates, constraints, conditions, UNSPECs.
+description: Write or debug define_insn/define_expand patterns in any backend (anatomy, predicates vs. constraints, conditions, side effects, standard names, recognition failures). Target specifics live in <cpu>-rtl-patterns.
 ---
 # Skill: rtl-patterns
 
 Sashiko (wins on conflict, `AGENTS.md`): `.ai/reference/sashiko-gcc/maintainers/rtl-backend.md`, `.ai/reference/sashiko-gcc/maintainers/general.md`.
 
-## Purpose
-Write, modify, and debug RTL instruction patterns for the rs6000 machine description.
-
-## When to Use
-- Writing a new `define_insn` or `define_expand`
-- Debugging pattern recognition failures
-- Fixing constraint or predicate errors
-- Understanding how an instruction is selected and emitted
-
----
+Target-independent method. The target's predicates, constraints, registers and UNSPEC
+lists are in its skill: rs6000 → `rs6000-rtl-patterns`. Other targets: read the backend's
+`predicates.md`, `constraints.md` and its Sashiko code note (`AGENTS.md`, "Target Routing").
+Reference: `gcc/doc/md.texi`.
 
 ## Pattern Anatomy
 
@@ -32,12 +26,17 @@ Write, modify, and debug RTL instruction patterns for the rs6000 machine descrip
   [<attributes>])
 ```
 
-- **name**: used by `gen_<name>()` in C code. Must be unique across all `.md` files.
-- **predicate**: validates the operand's RTL form. Defined in `predicates.md`.
-- **constraint**: controls register allocation. Defined in `constraints.md`. The output constraint uses `=` prefix.
-- **condition**: C expression evaluated at compile time. Use `TARGET_xxx` flags.
-- **template**: assembler string. Use `%0`, `%1`, etc. for operands; `%x0` for a VSX register (`wa`) operand.
-- **UNSPEC**: a name from a `define_c_enum "unspec"` list (each of `rs6000.md`, `vsx.md`, `altivec.md`, ... has one). Values are assigned automatically.
+- **name**: used by `gen_<name>()` in C code; unique across the backend's `.md` files. A
+  standard name (`gcc/doc/md.texi`, "Standard Names") is what optabs and the middle-end
+  call; any other name is internal. `*name` has no `gen_` function.
+- **predicate**: which RTL forms the operand may have (`predicates.md`).
+- **constraint**: which registers or memory the allocator may use (`constraints.md`). The
+  output constraint starts with `=` (or `+` for read-write).
+- **condition**: C expression; ISA-specific patterns use the target's `TARGET_*` flags.
+- **template**: assembler text with `%0`, `%1`, ...; operand modifiers (`%x0`, ...) are
+  defined per target, by the `TARGET_PRINT_OPERAND` hook or the older `PRINT_OPERAND`
+  macro.
+- **UNSPEC**: a name from a `define_c_enum "unspec"` list in the backend.
 
 ### define_expand
 ```
@@ -59,126 +58,53 @@ Write, modify, and debug RTL instruction patterns for the rs6000 machine descrip
 
 ---
 
-## Instructions
+## Writing a new define_insn
 
-### Writing a new define_insn
-
-1. **Find a similar pattern.** Search the relevant `.md` file (e.g., `vsx.md`, `altivec.md`) for a pattern doing a similar operation. Use it as a template.
-
-2. **Choose the correct predicate.** Check `predicates.md` for an existing predicate that matches your operand type. Prefer reuse over writing a new predicate.
-
-3. **Choose the correct constraint.** Check `constraints.md`. Common rs6000 constraints:
-   - `v` — Altivec registers (VSR 32–63)
-   - `wa` — any VSX register (VSR 0–63)
-   - `r` — general-purpose register
-   - `b` — base register (GPR except r0)
-   - `d` — floating-point register (FPR, VSR 0–31)
-
-4. **Set the condition.** Use the most specific `TARGET_xxx` flag. Do not leave the condition as `""` for ISA-specific patterns.
-
-5. **Add the UNSPEC name.** `grep -n UNSPEC_xxx gcc/config/rs6000/*.md`; if it is new, add it to the `define_c_enum "unspec"` list of the `.md` file that uses it.
-
-6. **Verify mode consistency.** Every operand's mode must be consistent. Mismatched modes lead to `unrecognizable insn` ICEs or wrong code.
-
-7. **Describe every side effect.** Set or clobber each hard register the template writes:
-   `(clobber (reg:GPR CA_REGNO))` for carrying instructions (`addic`, `subfic`, `sradi`...),
-   a CR `set` for record (dot) forms. A missing clobber is wrong-code.
-
-8. **Earlyclobber.** If a multi-instruction template writes an output before it has read
-   every input, mark the output `=&`.
-
-9. **Name.** `addv<mode>3`, `subv<mode>3`, `usubv<mode>3`, `mulv<mode>3`, `negv<mode>2` are
+1. **Find a similar pattern** in the same backend and use it as a template.
+2. **Predicate:** reuse one from `predicates.md`; add a new one only when none fits.
+3. **Constraint:** existing letters from `constraints.md`; predicate and constraint must
+   accept the same operands.
+4. **Condition:** the most specific `TARGET_*` flag. Never `""` for an ISA-specific pattern.
+5. **UNSPEC:** `grep -n UNSPEC_xxx gcc/config/<cpu>/*.md`; a new one goes in the
+   `define_c_enum "unspec"` list of the file that uses it.
+6. **Modes:** every operand's mode is consistent. Mismatches give `unrecognizable insn` or wrong code.
+7. **Side effects:** set or clobber every hard register the template writes (carry, flags,
+   condition registers, link register). A missing clobber is wrong-code.
+8. **Earlyclobber:** a multi-instruction template that writes an output before it has read
+   every input marks the output `=&`.
+9. **Name:** `addv<mode>3`, `subv<mode>3`, `usubv<mode>3`, `mulv<mode>3`, `negv<mode>2` are
    standard names for overflow-trapping arithmetic (`-ftrapv`). Do not use them for
    non-trapping patterns.
 
-### Writing a new define_expand
+## Writing a new define_expand
 
-Use a `define_expand` when:
-- The operation requires multiple RTL instructions.
-- The operation needs new pseudo registers (`gen_reg_rtx`).
-- Mode conversion is required before the underlying insn.
-- Operand preparation (e.g., force_reg) is needed.
-
-The `define_expand` name is what `optabs` and GCC internals call. The underlying `define_insn` name is internal.
-
+Use one when the operation needs several instructions, new pseudos (`gen_reg_rtx`), a
+mode conversion, or operand preparation (`force_reg`). The expander's name is what optabs
+call.
 - `gen_reg_rtx` only while `can_create_pseudo_p ()`; an expander that can be called after reload must check it.
 - Build RTL with `simplify_gen_*` or in canonical order (`rtl-canonical-forms`); do not modify an operand `rtx` in place, since it may be shared.
-- Vector lane numbers and byte offsets depend on endianness (`BYTES_BIG_ENDIAN`); handle BE and LE.
+- Vector lane numbers and byte offsets depend on endianness (`BYTES_BIG_ENDIAN`); handle both where the target supports both.
 
-### Debugging pattern recognition failures
+## Debugging recognition failures
 
-1. Check the **condition** — is `TARGET_xxx` true for the configuration being tested?
-2. Check the **predicate** — does the operand pass the predicate?
-3. Check the **constraint** — is the assigned register in the correct class?
-4. Use `-fdump-rtl-all` to inspect RTL at various pass stages.
-5. Use `-dp` to annotate assembly output with the pattern name used.
-
----
-
-## Predicates Reference (frequently used)
-
-| Predicate | Accepts |
-|-----------|---------|
-| `register_operand` | any register |
-| `nonimmediate_operand` | register or memory |
-| `memory_operand` | memory reference |
-| `const_int_operand` | integer constant |
-| `gpc_reg_operand` | register that is not special (the usual rs6000 register predicate) |
-| `altivec_register_operand` | Altivec register |
-| `vsx_register_operand` | VSX register |
-| `vfloat_operand` | vector register for floating-point vectors (Altivec or VSX) |
-| `vlogical_operand` | vector register for logical operations |
-
-See `predicates.md` for the full list and definitions.
-
----
-
-## Constraints Reference (frequently used)
-
-| Constraint | Register class |
-|-----------|---------------|
-| `r` | GPR r0–r31 |
-| `b` | base register: GPR except r0 |
-| `d` (`f` is the same) | FPR f0–f31 (= vs0–vs31) |
-| `v` | Altivec v0–v31 (= vs32–vs63) |
-| `wa` | any VSX register vs0–vs63; print with `%x<n>` |
-| `wd wf wi ws ww` | legacy aliases of `wa`; do not use in new code |
-| `I` | signed 16-bit constant |
-| `K` | unsigned 16-bit constant |
-| `L` | signed 16-bit constant shifted left 16 |
-| `J` | unsigned 16-bit constant shifted left 16 |
-| `eI` | signed 34-bit constant (prefixed instructions) |
-
-Full list with descriptions: `gcc/doc/md.texi`, table "PowerPC and IBM RS6000"; definitions in `constraints.md`.
-
----
-
-## Relevant Source Files
-- `gcc/config/rs6000/rs6000.md` — top-level machine description and UNSPEC list
-- `gcc/config/rs6000/predicates.md` — all predicate definitions
-- `gcc/config/rs6000/constraints.md` — all constraint definitions
-- `gcc/config/rs6000/altivec.md`, `vsx.md`, `vector.md`, `mma.md`, `crypto.md`, `dfp.md`, `htm.md` — feature patterns (`power8.md`, `power9.md`, `power10.md` are scheduling descriptions, not instruction patterns)
-- `gcc/config/rs6000/rs6000.cc` — helper RTL generation functions
-- `gcc/recog.cc` — instruction recognition logic
-- `gcc/doc/md.texi` — machine description language reference
-
----
+1. **Condition:** is the `TARGET_*` flag true for the options used?
+2. **Predicate:** does the operand pass it?
+3. **Constraint:** is the assigned register in the right class?
+4. `-fdump-rtl-all` to see the RTL at each pass (`gcc-debugging`).
+5. `-dp` annotates the assembly with the pattern name used.
 
 ## Expected Output
-- New or modified `define_insn` / `define_expand` in the appropriate `.md` file.
-- New or modified predicate in `predicates.md` (if needed).
-- New `UNSPEC_*` name added to a `define_c_enum` list, if one is needed.
-
----
+- New or modified `define_insn` / `define_expand` in the right `.md` file.
+- New predicate (only if needed) and `UNSPEC_*` name in the backend's lists.
 
 ## Common Pitfalls
 - Reusing an existing `UNSPEC_*` name for a different operation.
-- Writing a non-canonical RTL shape (see `rtl-canonical-forms` skill).
-- Mode mismatch between `define_expand` operands and `define_insn` operands.
-- Using `""` condition on an ISA-specific pattern (pattern fires unconditionally).
+- A non-canonical RTL shape (`rtl-canonical-forms`): combine never produces it.
+- Mode mismatch between `define_expand` operands and the `define_insn` it emits.
+- `""` condition on an ISA-specific pattern.
 - Forgetting `=` on the output constraint.
-- Using a predicate that accepts memory when the pattern does not handle it.
+- A predicate that accepts memory when the pattern does not handle it.
 - Not rebuilding after pattern changes (`make -C <build>/gcc` regenerates the `insn-*.cc` files).
-- Missing `CA_REGNO` or CR clobber; missing earlyclobber (both wrong-code, Critical in `sashiko-review`).
+- Missing hard-register clobber or earlyclobber (both wrong-code, Critical in `sashiko-review`).
 - Fixing one mode or one endianness and not the siblings of the same iterator or file.
 - A condition that checks a lower ISA than an instruction the template emits.

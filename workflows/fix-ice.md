@@ -3,7 +3,7 @@
 Trigger: an internal compiler error. The bug has keyword `ice-on-valid-code`,
 `ice-on-invalid-code` or `ice-checking`, the output says `internal compiler error`, or
 the user says "fix ICE". This is `fix-bug.md` with ICE-specific steps 2-4; steps 1 and
-5-8 are the same as there.
+5-11 are the same as there.
 
 ---
 
@@ -11,7 +11,7 @@ the user says "fix ICE". This is `fix-bug.md` with ICE-specific steps 2-4; steps
 
 As `fix-bug.md` Step 1 (Host Gate, `bz.py <N>`, `templates/bug/`). Record the full ICE
 text from the report: the `internal compiler error:` line, the `during ... pass:` line,
-the options, `-mcpu`, `-m32`/`-m64`, and the GCC revision.
+the options (target options too), the target triplet, and the GCC revision.
 
 ## Step 2: Reproduce
 
@@ -50,10 +50,14 @@ script and the result in the work directory. The reduced file becomes the test i
    `-fdump-rtl-all`). The pass that asserts is often not the pass that broke the
    invariant.
 3. Decide where it belongs:
-   - rs6000 code (`gcc/config/rs6000/`, a builtin, an `.md` pattern): fix here.
-   - Target-independent code: read the Sashiko notes `INDEX.md` maps that file to. Check
-     whether other targets ICE the same way (the same construct in another backend) before
-     calling it rs6000-only.
+   (`AGENTS.md`, "Target Routing"; the backtrace names the file, the Bugzilla target is
+   only a hint):
+   - One target's code (`gcc/config/<cpu>/`, a builtin, an `.md` pattern): fix there, with
+     that target's `<cpu>-target` skill (rs6000: `rs6000-target`).
+   - Target-independent code: middle-end first, with the Sashiko notes `INDEX.md` maps that
+     file to. Check whether other targets ICE the same way (the same construct in another
+     backend) before calling it one target's bug. Then list in `TASK.md` the targets the fix
+     can reach and check each with its skills.
 4. Regression (it worked before): find the change (`regression-analysis` skill, bisect).
 5. Write the root cause in one sentence in `TASK.md`: "X produces Y, which violates Z,
    checked at F". No root cause, no patch.
@@ -68,12 +72,14 @@ As `fix-bug.md` Step 5. ICE-specific:
   bailout skips still compiles to what it did before for other inputs.
 - `ice-on-invalid-code`: the fix is a proper diagnostic (`error_at` with the right
   location and format), not silently accepting the code.
-- Check the siblings: other modes, `-m32`/`-m64`, BE/LE, the other builtins or patterns
-  that share the code.
+- Check the siblings: other modes, each word size and endianness of the target (rs6000:
+  `-m32`/`-m64`, BE/LE), the other builtins or patterns that share the code.
 
 ## Step 6: Test
 
-`dejagnu` skill. `gcc.target/powerpc/pr<N>.c`:
+`dejagnu` skill; the directory follows `AGENTS.md` "Target Routing" step 4. One target's
+bug: `gcc.target/<dir>/pr<N>.c` with the target's test skill. For example rs6000
+(`rs6000-dejagnu`), `gcc.target/powerpc/pr<N>.c`:
 ```c
 /* PR target/<N> */
 /* { dg-do compile } */
@@ -82,14 +88,16 @@ As `fix-bug.md` Step 5. ICE-specific:
 Use the options the ICE needs, and the effective-target guards the code needs. For an
 ICE, a compile test is enough: it fails as an ICE without the fix. `ice-on-invalid-code`:
 `dg-error` on the line of the diagnostic. Target-independent bug: put the test in
-`gcc.dg/` (or `g++.dg/`), not `gcc.target/powerpc/`.
+`gcc.dg/` (or `g++.dg/`, `c-c++-common/`), not `gcc.target/`.
 
-## Step 7: Validate
+## Step 7: Verify
 
-As `fix-bug.md` Step 7. Also compile the test with `-fchecking=2` if the ICE was a checking
+As `fix-bug.md` Step 7 (fast checks only; no bootstrap yet). Also compile the test with `-fchecking=2` if the ICE was a checking
 failure, and run `-fcompare-debug` on it when the fix touches a pass.
 
-## Step 8: Finish
+## Steps 8-11: Patch, notes, bootstrap last, report
 
-As `fix-bug.md` Step 8 (style, `sashiko-review` final check, commit message ending
-`[PR<N>]`, report). The report names the root cause, not "fixed the ICE".
+As `fix-bug.md` Steps 8-11: style, `sashiko-review` final check, commit message ending
+`[PR<N>]` and the patch; then the patch notes (`patch-notes`); then, last, the bootstrap and
+full regression test; then the report. The notes and the report name the root cause, not
+"fixed the ICE".

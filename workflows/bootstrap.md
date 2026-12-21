@@ -1,8 +1,16 @@
 # Workflow: Bootstrap Validation
 
-Use this workflow to validate a change before submission.
-**Host Gate (`AGENTS.md`):** only on a Power host, and only after the user approves each
-build or test run. On any other host, stop here and give the user Steps 2–5 as commands.
+Use this workflow to validate a change before submission. The full bootstrap (Steps 4-5)
+is the **final check**: run it once, after the change is verified with incremental builds
+and tests, the `sashiko-review` "Final check" is done, the patch is created and the patch
+notes are written (`AGENTS.md`, "Finishing Order"). Never bootstrap an intermediate version;
+if the code changes afterwards, verify again and bootstrap the new final version.
+Steps 1-3 are the fast checks used during development.
+**Host Gate (`AGENTS.md`):** only on a host of the target being validated (or with a
+compiler setup the user names), and only after the user approves each build or test run.
+Where the Host Gate does not allow it, stop here and give the user Steps 2–5 as commands.
+A target-independent change is validated on each target listed under "Target Routing"
+step 3 that the user can test.
 
 ---
 
@@ -10,13 +18,13 @@ build or test run. On any other host, stop here and give the user Steps 2–5 as
 
 `<src>` and `<build>`: `AGENTS.md` "Source and Build Trees".
 
-One `.cc` file: `make -C <build>/gcc rs6000.o` is a quick compile check. Anything else:
+One `.cc` file: `make -C <build>/gcc <file>.o` (e.g. `rs6000.o`, `combine.o`) is a quick compile check. Anything else:
 
 ```sh
 make -C <build>/gcc -j$(nproc)
 ```
 
-For any change before submission: full bootstrap.
+For any change before submission: full bootstrap, as the last step (Step 4).
 
 ## Step 2: Run an incremental build
 
@@ -26,11 +34,13 @@ make -C <build> -j$(nproc) 2>&1 | tail -20
 
 Fix any build errors before proceeding.
 
-## Step 3: Run the PowerPC test suite
+## Step 3: Run the target's test suite
 
 ```sh
-make -C <build> check-gcc RUNTESTFLAGS="powerpc.exp" 2>&1 | grep -E "FAIL|ERROR|PASS|XFAIL"
+make -C <build> check-gcc RUNTESTFLAGS="<exp>" 2>&1 | grep -E "FAIL|ERROR|PASS|XFAIL"
 ```
+`<exp>`: the target's `.exp` (rs6000: `powerpc.exp`; `dejagnu` skill). A target-independent
+change: also the `.exp` files of its new tests (`dg.exp`, ...).
 
 Compare the result against the baseline build (`vanila-build` in the vanila/patched
 layout; otherwise one the user names): `test-results` skill.
@@ -78,6 +88,8 @@ In `TASK.md`:
 - [x] Full bootstrap passes
 - [x] Regression suite: N new failures (list them, or: no new failures)
 ```
+Also add the result to the patch notes (`.ai/work/<task-name>/notes/`, Validation) and to the
+commit message's testing paragraph.
 
 ## Escalation
 

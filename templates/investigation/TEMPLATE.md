@@ -23,7 +23,7 @@ Delete this instruction line before use.
 ## Question
 
 <!-- What specific question are you trying to answer?
-     Be precise: "Why does GCC emit X instead of Y for this pattern on POWER10?" -->
+     Be precise: "Why does GCC emit X instead of Y for this pattern on <target/CPU>?" -->
 
 
 ## Context

@@ -11,13 +11,14 @@ needs only the short final check, not a full review and rewrite.
 
 Source: Sashiko `projects/gcc/prompts/` (`review-core.md`, `severity.md`,
 `false-positive-guide.md`, `inline-template.md`, `maintainers/*.md`) and the stage
-prompts in `src/workflows/gcc_patch_review.rs`. Sashiko has no generated code notes for
-`config-rs6000` yet. For an rs6000 diff it applies the `general`, `rtl-backend` and
-`testsuite` maintainer notes and the stage checklists below.
+prompts in `src/workflows/gcc_patch_review.rs`. Backends have code notes `config-<cpu>`
+where Sashiko built one (`INDEX.md`); without one, it applies the `general`, `rtl-backend`
+and `testsuite` maintainer notes and the stage checklists below. Target-specific examples
+and checks are in each target's skills (rs6000: `rs6000-target`).
 
 Sashiko's GCC review procedure, maintainer notes and code notes are copied, unmodified, in
 `.ai/reference/sashiko-gcc/`. `INDEX.md` there maps each GCC source path to its notes. It covers
-the middle-end, front ends, libstdc++ and other targets, not only rs6000.
+the middle-end, front ends, libstdc++ and the backends.
 
 This skill is an adaptation. Where it disagrees with the originals in
 `.ai/reference/sashiko-gcc/`, the originals win (order of authority: `AGENTS.md`).
@@ -28,20 +29,21 @@ This skill is an adaptation. Where it disagrees with the originals in
    Read only the sections about the functions you will touch. Code notes describe one trunk
    revision, so check a note against the source before relying on it, especially on a release branch.
 1. **List the siblings in `TASK.md` "Implementation Plan" before editing.** These are every case the change
-   must cover: modes of the iterator, comparison directions, signed and unsigned, BE and LE,
-   `-m32` and `-m64`, and sibling patterns, builtins and overloads. Find them with one
+   must cover: modes of the iterator, comparison directions, signed and unsigned, each
+   endianness and word size the target has, sibling patterns, builtins and overloads, and,
+   for target-independent code, the targets it reaches (`AGENTS.md`, "Target Routing"). Find them with one
    `git grep`. Writing the list up front is cheaper than finding a missed sibling in review.
 2. **Apply the rules for what you are about to write:**
 
 | You are writing | Apply |
 |-----------------|-------|
-| `.md` pattern, split, peephole2 | lens 7; `rtl-patterns` steps 6-9; `md-iterators-splits` pitfalls |
-| C++ in `rs6000*.cc`, `rs6000-builtin.cc`, `rs6000-c.cc` | lenses 3, 4, 5; lens 7 for diagnostics |
+| `.md` pattern, split, peephole2 | lens 7; `rtl-patterns` steps 6-9; `md-iterators-splits` pitfalls; the target's `<cpu>-rtl-patterns` |
+| C++ in a backend (`gcc/config/<cpu>/*.cc`) | lenses 3, 4, 5; lens 7 for diagnostics; the target's skills |
 | target RTL pass, or code that rewrites or deletes insns | lens 6; `optimization` correctness list |
-| `match.pd`, `simplify-rtx.cc`, `combine.cc` | lenses 5, 6; `match-pd` pitfalls; other backends' patterns |
+| `match.pd`, `simplify-rtx.cc`, `combine.cc` | lenses 5, 6; `match-pd` pitfalls and "every target"; other backends' patterns |
 | GIMPLE pass that deletes blocks, edges or SSA names | lenses 3, 6; `procedure/review-core.md` sections "Guard Completeness and IR Deletion Safety" and "IR Teardown and Complemented Analysis" |
-| any other non-rs6000 file | its maintainer note and code note from `INDEX.md` |
-| builtin or overload | lens 2 (every overload variant, BE and LE); lens 7 |
+| any other file | its maintainer note and code note from `INDEX.md` |
+| builtin or overload | lens 2 (every overload variant, each endianness); lens 7 |
 | test | Testsuite contract |
 | commit message | it matches the diff and says why |
 
@@ -61,11 +63,14 @@ Read the diff once, and check only what writing cannot settle:
 Run all seven lenses over every hunk only in these cases: target-independent files, a new pass, a diff you did
 not write, or a final check that found a problem.
 
+After the final check passes: create the patch, write the patch notes (`patch-notes`), and
+only then run the bootstrap, last (`AGENTS.md`, "Finishing Order").
+
 ## What it reports
 1. `wrong-code`: a transformation, split or pattern that changes what a valid program does.
 2. ICE: `gcc_assert`/`gcc_unreachable`, RTL/tree check failure, `unrecognizable insn`,
    `insn does not satisfy its constraints`, NULL dereference, IR verifier failure.
-3. `rejects-valid` / `accepts-invalid` (front ends; in rs6000, `rs6000-c.cc` overload resolution).
+3. `rejects-valid` / `accepts-invalid` (front ends, and backend front-end hooks such as builtin overload resolution).
 4. `-fcompare-debug` divergence: debug insns/statements change a decision.
 5. Compiler memory safety: GGC/`GTY`/PCH, `vec`/`hash_map` reallocation, leaks, host UB.
 6. `compile-time-hog`: rewrite ping-pong, unbounded walks.
@@ -73,10 +78,10 @@ not write, or a final check that found a problem.
 It does not report formatting, isolated grammar slips, or ChangeLog dates.
 
 ## Severity
-| Level | Meaning | rs6000 examples |
+| Level | Meaning | Examples (target examples: `<cpu>-target`) |
 |-------|---------|-----------------|
-| Critical | wrong-code, ABI break, runtime library (`libgcc`) corruption | missing `CA_REGNO`/CR clobber; missing earlyclobber `=&`; wrong BE/LE lane or `SUBREG` byte offset; FP rewrite ignoring NaN/-0.0; calling-convention mismatch |
-| High | ICE on valid code, `-fcompare-debug`, host memory corruption, host UB, bootstrap break | unrecognizable insn from a split; `INTVAL` on a non-`CONST_INT`; pointer into a `vec` across `safe_push`; `1 << n` with `n >= 32` |
+| Critical | wrong-code, ABI break, runtime library (`libgcc`) corruption | missing clobber of a hard register an instruction writes (carry, flags); missing earlyclobber `=&`; wrong BE/LE lane or `SUBREG` byte offset; FP rewrite ignoring NaN/-0.0; calling-convention mismatch |
+| High | ICE on valid code, rejects-valid, `-fcompare-debug`, host memory corruption, host UB, bootstrap break | unrecognizable insn from a split; `INTVAL` on a non-`CONST_INT`; pointer into a `vec` across `safe_push`; `1 << n` with `n >= 32` |
 | Medium | ICE on invalid code, accepts-invalid or bogus warning, compile-time hog, host leak, other-target or `-Werror` build break | helper used only under `#ifdef` defined outside it; `BITMAP_ALLOC` without `BITMAP_FREE` on an early return |
 | Low | no crash, no miscompile, no build break | wrong `location_t`; diagnostic quoting not `%qs`/`%<...%>`/`%qE`; dead code |
 
@@ -89,11 +94,11 @@ use `git grep` to read siblings and callers, and do not stop at the first issue.
 1. **Goal.** Right phase (expand, combine, split, peephole2, target pass, `match.pd`)?
    Does a new guard or bailout skip the very case the patch claims to handle?
    What does the design assume (LE only, 64-bit only, constant vector length,
-   one predecessor, constant operand) that some valid input or `-mcpu` breaks?
+   one predecessor, constant operand) that some valid input or target option breaks?
 2. **Implementation and symmetry.** The code does what the commit message says.
    Code motion leaves no duplicate call behind. The fix covers every sibling:
    `LT`/`LE` and `GT`/`GE`, `EQ`/`NE`, `AND`/`IOR`/`XOR`, signed and unsigned,
-   every mode of the iterator, BE and LE, `-m32` and `-m64`, sibling patterns,
+   every mode of the iterator, each endianness and word size, sibling patterns,
    builtins and overloads in the same file. Callers and callees agree on what each
    parameter means: element mode or vector mode, bit or byte offset, inclusive or
    exclusive bound. A missed sibling counts as a bug the patch introduces.
@@ -118,11 +123,10 @@ use `git grep` to read siblings and callers, and do not stop at the first issue.
    notes and keep df up to date (`df_insn_rescan`). In GIMPLE: `update_stmt`,
    `reset_flow_sensitive_info` when a value's range can widen. A new `match.pd`,
    `simplify-rtx` or `combine` rule must not undo an existing canonicalization (infinite loop).
-   Debug insns never change a decision or a count: use `NONDEBUG_INSN_P` (as `rs6000-p8swap.cc`
-   does). Never let iteration over a pointer-keyed hash table decide emitted code.
+   Debug insns never change a decision or a count: use `NONDEBUG_INSN_P`. Never let iteration over a pointer-keyed hash table decide emitted code.
 7. **Target constraints, ABI, diagnostics, portability.**
-   - Every hard register the emitted instructions write is set or clobbered in the pattern:
-     `(clobber (reg:GPR CA_REGNO))` for carrying instructions, the CR field for record (dot) forms.
+   - Every hard register the emitted instructions write is set or clobbered in the pattern
+     (carry, flags, condition registers; each target's registers: its `<cpu>-rtl-patterns`).
    - Earlyclobber `=&` when an output is written before all inputs are read.
    - A split or expander that calls `gen_reg_rtx` cannot run after reload, or checks `can_create_pseudo_p ()`.
    - Predicates and constraints agree; `type`, `length` and `isa` attributes match each alternative.
@@ -135,7 +139,7 @@ use `git grep` to read siblings and callers, and do not stop at the first issue.
    - Nothing defined outside an `#if`/`#ifdef` that is used only inside it (`-Werror=unused-*` on other targets).
 
 ## Proof rules
-- **Concrete trigger.** A finding names the RTL/IR shape, mode, `-mcpu` and flags, endianness and word size that trigger it.
+- **Concrete trigger.** A finding names the RTL/IR shape, mode, target options and flags, endianness and word size that trigger it.
 - **Anti-charity.** A concern is dismissed only by code that makes it impossible, quoted with
   file and function. "Callers never pass that" needs `git grep` over every caller.
 - **Not valid dismissals:** "harmless", "safe fallback", "overwritten later", "GGC collects it",
@@ -157,7 +161,7 @@ Review the directives, not the test's code.
 - The test fails without the fix: the scan regex cannot match the old output, and `dg-bogus` sits on the line the warning is reported on.
 - `dg-error`/`dg-warning`/`dg-bogus` go on the line the compiler reports; use `{ target *-*-* } .-1` for another line.
 - A result that depends on type size or endianness has a selector: `lp64`, `ilp32`, `int128`, `le`, `be`.
-- A PR comment comes before the test code: `/* PR target/NNNNNN */`.
+- A PR comment comes before the test code: `/* PR <component>/NNNNNN */` (backend bugs: `target`).
 - The patch does not edit `ChangeLog` files. The commit message lists the test as `New test.` under `gcc/testsuite/ChangeLog:`.
 - A test the patch does not touch is in scope only if the diff changes code it exercises or its directive can no longer match. A predicted `scan-assembler-times` count is a prediction; say so.
 
@@ -166,7 +170,7 @@ Review the directives, not the test's code.
 - RAII containers (`auto_vec`, `auto_bitmap`, `auto_sbitmap`) when there is an early return.
 - Target hooks (`targetm.*`) rather than new `#ifdef TARGET_*` blocks in generic code.
 - `poly_int` predicates (`known_eq`, `maybe_eq`, `ordered_p`) in target-independent code.
-- A canonical-form change in `simplify-rtx.cc` or `combine.cc`: check patterns and `TARGET_RTX_COSTS` on several backends (aarch64, arm, i386, riscv, avr), not only rs6000.
+- A canonical-form change in `simplify-rtx.cc` or `combine.cc`: check patterns and `TARGET_RTX_COSTS` on several backends (aarch64, arm, i386, riscv, avr), not only the one you work on.
 
 ## Fixing what the final check finds
 - Fix every Critical, High and Medium issue the patch introduces. Report pre-existing ones separately.
