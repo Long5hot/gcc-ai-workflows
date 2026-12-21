@@ -103,13 +103,13 @@ Before using any other keyword: `grep -n 'proc check_effective_target_<kw> ' gcc
 
 ## Run
 Host Gate (`AGENTS.md`): Power host only, after the user approves. Otherwise give the commands to the user.
-Build directory:
+In `<build>` (`AGENTS.md` "Source and Build Trees"):
 ```sh
 make check-gcc RUNTESTFLAGS="powerpc.exp=my-test.c"
 make check-gcc RUNTESTFLAGS="powerpc.exp"
 make check-gcc RUNTESTFLAGS="--target_board=unix/-mcpu=power10 powerpc.exp=my-test.c"
 ```
-Results (in the build directory): `gcc/testsuite/gcc/gcc.sum` and `gcc.log`.
+Results: `<build>/gcc/testsuite/gcc/gcc.sum` and `gcc.log`.
 
 ## Debug a failure
 1. (Needs a PowerPC compiler: Host Gate.) Compile by hand with the test's `dg-options` (replace `-mdejagnu-cpu=` with `-mcpu=`) and `-S`; read the `.s`.

@@ -66,7 +66,7 @@ is enabled.
 - [ ] Restrictions (endianness, 64-bit only, alignment) are documented.
 
 ## Check
-- Build the manuals in the build dir: `make -C gcc info`. Fix every warning in the touched region.
+- Build the manuals: `make -C <build>/gcc info`. Fix every warning in the touched region.
 - Same patch as the implementation; ChangeLog: `* doc/extend.texi (<node name>): Document ...`.
 
 ## Relevant files

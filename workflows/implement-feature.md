@@ -53,7 +53,7 @@ commands and list them for the user.
 
 After each major change:
 ```sh
-make -C gcc/ -j$(nproc) 2>&1 | head -50
+make -C <build>/gcc -j$(nproc) 2>&1 | head -50
 ```
 
 Catch errors early; do not accumulate build errors.
@@ -76,6 +76,7 @@ Update `extend.texi` and/or `invoke.texi` as needed.
 ## Step 8: Final validation
 
 ```sh
+cd <build>          # AGENTS.md "Source and Build Trees"
 # Run the new test
 make check-gcc RUNTESTFLAGS="powerpc.exp=<test>.c"
 

@@ -67,6 +67,9 @@ All files write the path as `.ai/`. That is a placeholder for whatever name you 
 │   ├── bugzilla/
 │   ├── sashiko-review/
 │   ├── parallel-workflow/
+│   ├── reduce-testcase/
+│   ├── gcc-debugging/
+│   ├── rs6000-cost-tuning/
 │   └── karpathy-guidelines/
 │
 ├── templates/           — Empty task templates. Never fill in task-specific data here.
@@ -80,6 +83,7 @@ All files write the path as `.ai/`. That is a placeholder for whatever name you 
 ├── workflows/           — Step-by-step workflow guides.
 │   ├── new-task.md
 │   ├── fix-bug.md
+│   ├── fix-ice.md
 │   ├── implement-feature.md
 │   ├── review-patch.md
 │   ├── regression.md
@@ -162,6 +166,10 @@ Skills are loaded on demand — only when relevant to the current task.
 | ChangeLog / style check| `contrib-git-tools`                               |
 | Compare test results   | `test-results`                                    |
 | vanila/patched trees   | `parallel-workflow`, `test-results`               |
+| Fix an ICE             | `workflows/fix-ice.md`, `gcc-debugging`           |
+| Reduce a testcase      | `reduce-testcase` (cvise, else creduce)           |
+| Debug cc1, find pass   | `gcc-debugging`                                   |
+| Change rs6000 costs    | `rs6000-cost-tuning`                              |
 | Prompt names a PR      | `bugzilla` (runs `bin/bz.py`)                     |
 | Any code change/review | `karpathy-guidelines` (also in `CLAUDE.md`)       |
 

@@ -42,7 +42,7 @@ Generate (do not generate) pc-relative memory addressing.
    Text.  State default and required ISA.
    ```
    `@opindex` lines go BEFORE `@item`.
-4. Regenerate `rs6000.opt.urls`: `make -C gcc regenerate-opt-urls` in the build dir (needs HTML docs built); commit it.
-5. Rebuild: `make -C gcc` (options.h regenerates; most objects recompile).
+4. Regenerate `rs6000.opt.urls`: `make -C <build>/gcc regenerate-opt-urls` (needs HTML docs built); commit it.
+5. Rebuild: `make -C <build>/gcc` (options.h regenerates; most objects recompile).
 
 Naming and wording rules: `gcc/doc/ux.texi` "Guidelines for Options".

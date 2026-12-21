@@ -132,6 +132,9 @@ Use only what the current task needs:
 | Write/update docs | `documentation` |
 | Write commit message | `commit-message` |
 | vanila/patched workspace | `parallel-workflow` |
+| Fix an ICE | `gcc-debugging`, `reduce-testcase` (workflow `fix-ice.md`) |
+| Reduce a testcase | `reduce-testcase` |
+| Change rs6000 costs | `rs6000-cost-tuning` |
 
 Example prompt:
 

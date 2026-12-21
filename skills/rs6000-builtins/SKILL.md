@@ -47,7 +47,7 @@ Generated enums: `RS6000_BIF_<ID>`, `RS6000_OVLD_<ID>`.
 3. Expansion is automatic: `rs6000_expand_builtin` uses the entry's pattern. Edit `rs6000-builtin.cc` only for special handling (existing attribute, or a `case RS6000_BIF_<ID>:`).
 4. Overloaded: add instances in `rs6000-overload.def`.
 5. Document in `gcc/doc/extend.texi` (`documentation` skill); test (`dejagnu` skill).
-6. Rebuild with `make -C gcc` in the build dir; the generator reruns automatically.
+6. Rebuild with `make -C <build>/gcc`; the generator reruns automatically.
 
 ## Investigate a builtin
 ```sh

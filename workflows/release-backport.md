@@ -56,6 +56,7 @@ If conflicts occur:
 Host Gate (`AGENTS.md`): Power host only, after the user approves.
 
 ```sh
+cd <build>          # the release branch's build tree (AGENTS.md "Source and Build Trees")
 # Build
 make -j$(nproc)
 

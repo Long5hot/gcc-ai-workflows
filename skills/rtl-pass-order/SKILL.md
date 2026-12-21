@@ -7,7 +7,7 @@ description: Actual RTL pass order and -fdump-rtl names; use to pick the pass an
 Sashiko (wins on conflict, `AGENTS.md`): `.ai/reference/sashiko-gcc/notes/rtl-optimization.md` (per-pass contracts and pitfalls).
 
 Source of truth: `gcc/passes.def` (order), `gcc/doc/passes.texi` (descriptions).
-Dump flag = `-fdump-rtl-<name>`; file = `<src>.<NNN>r.<name>`.
+Dump flag = `-fdump-rtl-<name>`; file = `<file>.<NNN>r.<name>` (`<file>` = the compiled source file's name).
 
 ## Order (dump names, main passes only)
 ```

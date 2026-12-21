@@ -58,8 +58,8 @@ Parallel workflow: YES
 |-----------|-----|
 | `patched-gcc/` | the only place code, tests and docs are changed |
 | `vanila-gcc/` | read only: the baseline. Never edit, commit, rebase or reset it |
-| `patched-build/` | builds and test runs for the change, new tests, iteration |
-| `vanila-build/` | baseline only: compile a testcase for comparison, or produce baseline `.sum` files |
+| `patched-build/` | builds and test runs for the change, new tests, iteration; reproducing, reducing (`reduce-testcase`) and debugging (`gcc-debugging`), in `patched-build/testcase/<task>/` |
+| `vanila-build/` | baseline only: compile a testcase for comparison, or produce baseline `.sum` files; never a work directory |
 | `*-bootstrap-build/` | only after the patch is final and passed in `patched-build/` |
 
 - **Same base.** `patched-gcc` must be `vanila-gcc`'s commit plus the patch, nothing else.

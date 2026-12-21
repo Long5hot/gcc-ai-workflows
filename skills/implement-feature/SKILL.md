@@ -375,15 +375,15 @@ Otherwise list the commands for the user.
 Examples:
 
 ```
-make -C gcc rs6000.o
+make -C <build>/gcc rs6000.o
 ```
 
-If machine descriptions changed, `make -C gcc` in the build dir regenerates and rebuilds the `insn-*.cc` files.
+If machine descriptions changed, `make -C <build>/gcc` regenerates and rebuilds the `insn-*.cc` files.
 
 Run:
 
 ```
-make check-gcc RUNTESTFLAGS="powerpc.exp=<test>"
+make -C <build> check-gcc RUNTESTFLAGS="powerpc.exp=<test>"
 ```
 
 For optimization work:

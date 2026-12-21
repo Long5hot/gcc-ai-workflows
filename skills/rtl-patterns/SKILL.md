@@ -178,7 +178,7 @@ Full list with descriptions: `gcc/doc/md.texi`, table "PowerPC and IBM RS6000"; 
 - Using `""` condition on an ISA-specific pattern (pattern fires unconditionally).
 - Forgetting `=` on the output constraint.
 - Using a predicate that accepts memory when the pattern does not handle it.
-- Not rebuilding after pattern changes (`make -C gcc` in the build dir regenerates the `insn-*.cc` files).
+- Not rebuilding after pattern changes (`make -C <build>/gcc` regenerates the `insn-*.cc` files).
 - Missing `CA_REGNO` or CR clobber; missing earlyclobber (both wrong-code, Critical in `sashiko-review`).
 - Fixing one mode or one endianness and not the siblings of the same iterator or file.
 - A condition that checks a lower ISA than an instruction the template emits.

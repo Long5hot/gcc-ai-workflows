@@ -16,7 +16,7 @@ test, options, target and first bad revision from it.
 ## Step 1: Reproduce the failure
 
 ```sh
-make check-gcc RUNTESTFLAGS="powerpc.exp=<failing-test>.c"
+make -C <build> check-gcc RUNTESTFLAGS="powerpc.exp=<failing-test>.c"    # AGENTS.md "Source and Build Trees"
 ```
 
 Confirm the failure is reproducible. If it is not, classify as **flaky** and stop.
@@ -43,11 +43,12 @@ Compare actual output against what the test expected.
 
 If unsure whether the failure predates the current work:
 
+vanila/patched layout: run the test in `vanila-build` instead; no stash needed.
 ```sh
-git stash
-make -j$(nproc)
-make check-gcc RUNTESTFLAGS="powerpc.exp=<test>.c"
-git stash pop
+git -C <src> stash
+make -C <build> -j$(nproc)
+make -C <build> check-gcc RUNTESTFLAGS="powerpc.exp=<test>.c"
+git -C <src> stash pop
 ```
 
 If it fails on the clean tree: **pre-existing**. Document and move on.

@@ -37,8 +37,8 @@ user's approval. Otherwise analyse the logs and dumps the user provides.
 ### Step 1: Reproduce the failure
 
 ```sh
-# Reproduce a single test
-make check-gcc RUNTESTFLAGS="powerpc.exp=failing-test.c"
+# Reproduce a single test, in <build> (AGENTS.md "Source and Build Trees")
+make -C <build> check-gcc RUNTESTFLAGS="powerpc.exp=failing-test.c"
 ```
 
 Confirm the failure is reproducible before investigating.
@@ -66,7 +66,7 @@ git bisect start
 git bisect bad <current-commit>
 git bisect good <last-known-good>
 # Let bisect guide you, run the test at each step
-make -j$(nproc) && make check-gcc RUNTESTFLAGS="powerpc.exp=failing-test.c"
+make -C <build> -j$(nproc) && make -C <build> check-gcc RUNTESTFLAGS="powerpc.exp=failing-test.c"
 git bisect good/bad
 ```
 
@@ -84,8 +84,8 @@ This is the fastest way to understand why a scan failed.
 ### Step 5: Inspect the RTL
 
 ```sh
-gcc -O2 -mcpu=powerXX <flags> failing-test.c -S -fdump-rtl-all
-ls failing-test.c.*r.*        # one file per pass: <src>.<NNN>r.<pass>
+<build>/gcc/xgcc -B<build>/gcc/ -O2 -mcpu=powerXX <flags> failing-test.c -S -fdump-rtl-all
+ls failing-test.c.*r.*        # one file per pass: <file>.<NNN>r.<pass>
 ```
 
 Use `-fdump-rtl-final` to see the last RTL before assembly emission.

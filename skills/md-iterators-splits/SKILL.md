@@ -48,6 +48,6 @@ Reuse existing iterators; list them with
 ## Pitfalls
 - A conditional iterator mode ANDs with the pattern condition; do not repeat it.
 - Every split output must match some `define_insn`.
-- `.md` edits regenerate `insn-*.cc`; rebuild with `make -C gcc` in the build dir.
+- `.md` edits regenerate `insn-*.cc`; rebuild with `make -C <build>/gcc`.
 - A fix in an iterated pattern must hold for every mode the iterator produces; a change to one pattern must be checked against siblings using the same iterator.
 - `isa` gates must cover the ISA of every instruction an alternative emits, including after splitting.

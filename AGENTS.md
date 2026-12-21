@@ -60,6 +60,28 @@ command in any skill, workflow or template is conditional on it.
 
 ---
 
+## Source and Build Trees
+
+Skills and workflows write `<src>` for the GCC source tree being changed and `<build>` (in
+shell, `B=`) for that tree's build directory. Resolve them once per task and record both
+absolute paths in `TASK.md`:
+
+| Workspace | `<src>` | `<build>` | Baseline (for comparisons) |
+|-----------|---------|-----------|----------------------------|
+| vanila/patched layout (below) | `patched-gcc/` | `patched-build/` | `vanila-gcc/`, `vanila-build/` |
+| single tree | the GCC checkout (`git rev-parse --show-toplevel`) | the build directory configured from it (below) | none, unless the user names one |
+
+Finding `<build>` for a single tree: the directory the user names; otherwise a directory
+whose `config.log` configure line runs `<src>/configure`
+(`grep -l "<src>/configure" <dir>/config.log` for the candidates next to and inside
+`<src>`). Several or none: ask. Never assume `vanila-*` or `patched-*` names exist.
+Every `make`, `make check`, `configure` and test command in this framework runs in
+`<build>` (`cd <build>`, or `make -C <build>/gcc`), never in `<src>`; git commands run in
+`<src>`. No baseline build: a before/after comparison needs one. Say so and ask the user for a
+baseline build or for the baseline output; do not build one unasked.
+
+---
+
 ## Parallel Workspace (vanila/patched)
 
 If `vanila-gcc/`, `patched-gcc/`, `vanila-build/` and `patched-build/` sit next to each
@@ -80,7 +102,7 @@ Prompt names a PR or Bugzilla number ("check bugzilla 123055", "regression analy
 `bugzilla` skill), then do what the prompt asks using that data. Never ask the user to
 paste the report or testcase.
 "Fix bug <N>" means the whole of `workflows/fix-bug.md`: fetch, root cause, patch, test,
-commit message, within the Host Gate.
+commit message, within the Host Gate. An ICE follows `workflows/fix-ice.md`.
 
 ---
 

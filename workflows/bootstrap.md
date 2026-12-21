@@ -8,10 +8,12 @@ build or test run. On any other host, stop here and give the user Steps 2–5 as
 
 ## Step 1: Determine the rebuild scope
 
-One `.cc` file: `make -C gcc/ rs6000.o` is a quick compile check. Anything else:
+`<src>` and `<build>`: `AGENTS.md` "Source and Build Trees".
+
+One `.cc` file: `make -C <build>/gcc rs6000.o` is a quick compile check. Anything else:
 
 ```sh
-make -C gcc/ -j$(nproc)
+make -C <build>/gcc -j$(nproc)
 ```
 
 For any change before submission: full bootstrap.
@@ -19,7 +21,7 @@ For any change before submission: full bootstrap.
 ## Step 2: Run an incremental build
 
 ```sh
-make -j$(nproc) 2>&1 | tail -20
+make -C <build> -j$(nproc) 2>&1 | tail -20
 ```
 
 Fix any build errors before proceeding.
@@ -27,18 +29,23 @@ Fix any build errors before proceeding.
 ## Step 3: Run the PowerPC test suite
 
 ```sh
-make check-gcc RUNTESTFLAGS="powerpc.exp" 2>&1 | grep -E "FAIL|ERROR|PASS|XFAIL"
+make -C <build> check-gcc RUNTESTFLAGS="powerpc.exp" 2>&1 | grep -E "FAIL|ERROR|PASS|XFAIL"
 ```
 
-Compare the result against the baseline (unpatched tree).
+Compare the result against the baseline build (`vanila-build` in the vanila/patched
+layout; otherwise one the user names): `test-results` skill.
 Record any new FAILs in the task workspace.
 
 ## Step 4: Full bootstrap
 
+Bootstrap directory: `patched-bootstrap-build/` in the vanila/patched layout; otherwise
+`<build>` if it was configured for bootstrap, or a new empty directory the user names.
+Never configure inside `<src>`.
+
 ```sh
-cd <build-directory>
+cd <bootstrap-build>
 # If not already configured:
-../gcc-src/configure --enable-languages=c,c++ --disable-multilib \
+<src>/configure --enable-languages=c,c++ --disable-multilib \
     --prefix=/tmp/gcc-test
 
 make bootstrap -j$(nproc) 2>&1 | tail -50
@@ -50,15 +57,16 @@ If they differ, the patched compiler miscompiled itself.
 ## Step 5: Post-bootstrap regression test
 
 ```sh
-make -k check 2>&1 | grep "FAIL\|ERROR" | grep -v "^XFAIL" > /tmp/new-results.txt
+make -C <bootstrap-build> -k check -j$(nproc)
 ```
 
-Compare against a baseline results file:
+Compare against the baseline bootstrap's results (`vanila-bootstrap-build` in the
+vanila/patched layout; otherwise one the user names):
 ```sh
-diff /tmp/baseline-results.txt /tmp/new-results.txt
+<src>/contrib/compare_tests <baseline-bootstrap-build> <bootstrap-build>
 ```
 
-Any line appearing only in `new-results.txt` is a new failure — investigate before submitting.
+Every new FAIL is a regression: investigate before submitting (`test-results` skill).
 
 ## Step 6: Record the result
 

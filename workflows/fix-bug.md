@@ -27,14 +27,16 @@ Already `RESOLVED FIXED`: say so, show the fixing commit, stop.
 
 | Keyword / symptom | Start with |
 |-------------------|------------|
-| `ice-on-valid-code`, `ice-on-invalid-code` | the function and assert named in the backtrace; `rtl-patterns` or `rs6000-builtins` |
+| `ice-on-valid-code`, `ice-on-invalid-code`, `ice-checking` | follow `workflows/fix-ice.md` instead (reduce, locate the pass, fix the cause) |
 | `wrong-code` | `rtl-patterns`, `rtl-canonical-forms`; check BE/LE and modes |
-| `missed-optimization` | `rtl-pass-order`, `rtl-canonical-forms`, `optimization`; `match-pd` if GIMPLE |
+| `missed-optimization` | `rtl-pass-order`, `rtl-canonical-forms`, `optimization`; `match-pd` if GIMPLE; `rs6000-cost-tuning` if a cost decides it |
 | `testsuite-fail` | `dejagnu`, `regression-analysis`; decide: compiler bug or test needs updating |
 | LRA / constraint error | `register-allocation` |
 | first bad revision given | `git show <rev>` first; the bug is usually in or exposed by that change |
 
 ## Step 4: Locate and find the root cause
+
+Large testcase: reduce it first (`reduce-testcase`). Finding the pass: `gcc-debugging`.
 
 1. `repo-map.md` → candidate files. `git grep` for the pattern, builtin, function or error text from the report.
 2. Read only the functions involved.
@@ -65,10 +67,11 @@ Already `RESOLVED FIXED`: say so, show the fixing commit, stop.
 
 Commands to hand over:
 ```sh
+cd <build>          # AGENTS.md "Source and Build Trees"
 make -C gcc -j$(nproc)
 make check-gcc RUNTESTFLAGS="powerpc.exp=pr<N>.c"
-make bootstrap -j$(nproc) && make -k check -j$(nproc)
-contrib/compare_tests <baseline-build> <patched-build>
+make bootstrap -j$(nproc) && make -k check -j$(nproc)    # in <bootstrap-build>: bootstrap.md
+<src>/contrib/compare_tests <baseline-build> <build>
 ```
 
 ## Step 8: Finish

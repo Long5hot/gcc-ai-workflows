@@ -4,13 +4,13 @@ description: Compare, summarize and re-run DejaGnu results with contrib/ scripts
 ---
 # Skill: test-results
 
-Inputs are `.sum` / `.log` files from `make check` in a build directory.
+Inputs are `.sum` / `.log` files from `make check` in `<build>` (`AGENTS.md` "Source and Build Trees").
 Running tests is subject to the Host Gate in `AGENTS.md`. Comparing existing
 `.sum` files works on any host (plain shell/awk).
 
 ## Compare baseline vs patched
 ```sh
-contrib/compare_tests <baseline-build-dir> <patched-build-dir>     # all *.sum under both
+contrib/compare_tests <baseline-build> <build>     # all *.sum under both
 contrib/compare_tests base/gcc.sum new/gcc.sum                      # two files
 contrib/dg-cmp-results.sh "" base/gcc.sum new/gcc.sum               # PASS->FAIL only
 contrib/dg-cmp-results.sh -v "" base/gcc.sum new/gcc.sum            # + FAIL->PASS
@@ -34,7 +34,7 @@ gcc-testresults and renames the logs.
 ## Re-run failures (Power host, ask first)
 | Script | Does |
 |--------|------|
-| `contrib/test_recheck -n <build-dir>` | list the commands that would re-run only failed tests; drop `-n` to run |
+| `contrib/test_recheck -n <build>` | list the commands that would re-run only failed tests; drop `-n` to run |
 | `contrib/repro_fail <pattern> <file.log>` | re-execute the exact compile command of one test from a `.log`; `--debug` runs it under gdb |
 | `make check-gcc RUNTESTFLAGS="powerpc.exp=<test>.c"` | re-run named tests |
 
