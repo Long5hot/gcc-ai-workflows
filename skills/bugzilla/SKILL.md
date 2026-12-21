@@ -16,7 +16,10 @@ python3 .ai/bin/bz.py 123055 -a 64342     # save attachment to .ai/work/pr123055
 ```
 No number in the prompt: use the nearest component of the current working directory that
 is only digits or `PR`/`pr` plus digits (`/home/kishan/fsf-work/125389` or
-`.../125389/patched-gcc` → 125389; `.../PR123456` → 123456; not `IBM-220884`). A number in the prompt wins. See "Bug Numbers" in `AGENTS.md`.
+`.../125389/patched-gcc` → 125389; `.../PR123456` → 123456).
+`IBM-<N>` is IBM's internal Bugzilla (https://bugzilla.linux.ibm.com/show_bug.cgi?id=N),
+not a GCC PR: never pass it to `bz.py`; it needs an IBM login, so ask the user for its
+content (see "Bug Numbers" in `AGENTS.md`). A number in the prompt wins. See "Bug Numbers" in `AGENTS.md`.
 
 Run the first form once. Do not re-fetch; do not use WebFetch on the bug page.
 

@@ -159,8 +159,16 @@ working directory that is only digits, or `PR`/`pr` followed only by digits, as 
 Bugzilla number: `/home/kishan/fsf-work/125389` → 125389,
 `/Users/kishan/IBM-Work/BugZilla/124889` → 124889, `.../PR123456` or `.../pr123456` →
 123456, and also from a directory inside it (`.../125389/patched-gcc` → 125389). Any
-other name with letters in it (`IBM-220884`) is not a GCC Bugzilla number. A number in the prompt wins over the
-directory. Record the number and where it came from in `TASK.md`; if the fetched summary
+other name with letters in it is not a GCC Bugzilla number. A number in the prompt wins over the
+directory.
+
+`IBM-<N>` (a component of the working directory, or in the prompt) is IBM's internal
+Bugzilla bug N: https://bugzilla.linux.ibm.com/show_bug.cgi?id=N (e.g. `IBM-220884` →
+`show_bug.cgi?id=220884`). It is not a GCC PR: never pass it to `bz.py`, which reads only
+gcc.gnu.org. That Bugzilla needs an IBM login, so it cannot be fetched here: ask the user
+for what it says (testcase, options, target, GCC PR if it mirrors one). Record the IBM bug
+and its link in `TASK.md`. A GCC PR number found as well (in the prompt, the IBM bug, or a
+directory such as `.../IBM-220884/125389`) is still fetched with `bz.py`. Record the number and where it came from in `TASK.md`; if the fetched summary
 does not match the task, stop and ask.
 "Fix bug <N>" means the whole of `workflows/fix-bug.md`: fetch, root cause, patch, test,
 commit message, within the Host Gate. An ICE follows `workflows/fix-ice.md`.
