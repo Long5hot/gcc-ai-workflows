@@ -66,6 +66,7 @@ All files write the path as `.ai/`. That is a placeholder for whatever name you 
 │   ├── test-results/
 │   ├── bugzilla/
 │   ├── sashiko-review/
+│   ├── parallel-workflow/
 │   └── karpathy-guidelines/
 │
 ├── templates/           — Empty task templates. Never fill in task-specific data here.
@@ -116,6 +117,18 @@ it first and obey it: no builds off Power, and on Power only after asking.
 
 ---
 
+## Parallel Development Workflow
+
+Some workspaces keep an unmodified GCC next to the one being changed:
+`vanila-gcc/` and `patched-gcc/` (same base commit), `vanila-build/` and `patched-build/`,
+and optionally `vanila-bootstrap-build/` and `patched-bootstrap-build/`. `AGENTS.md`
+tells the assistant to load the `parallel-workflow` skill when it sees them. The skill
+keeps changes in `patched-gcc/`, test runs for the change in `patched-build/`, and the
+`vanila-*` trees as an untouched baseline. It checks that both sources share a base and a
+configure line, and compares code generation and test results between the two.
+
+---
+
 ## How to Start a New Task
 
 1. Read `workflows/new-task.md`.
@@ -148,6 +161,7 @@ Skills are loaded on demand — only when relevant to the current task.
 | Add `-m` option        | `option-files`, `documentation`                   |
 | ChangeLog / style check| `contrib-git-tools`                               |
 | Compare test results   | `test-results`                                    |
+| vanila/patched trees   | `parallel-workflow`, `test-results`               |
 | Prompt names a PR      | `bugzilla` (runs `bin/bz.py`)                     |
 | Any code change/review | `karpathy-guidelines` (also in `CLAUDE.md`)       |
 

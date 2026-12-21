@@ -8,6 +8,9 @@ Follow these steps every time you start a new task.
 
 Run `sh .ai/bin/env-check.sh` (see `AGENTS.md`). Record the `policy=` line in `TASK.md`.
 
+Workspace with `vanila-gcc/` and `patched-gcc/` side by side: load the
+`parallel-workflow` skill and record its detection block in `TASK.md`.
+
 ---
 
 ## Step 0b: Bug report

@@ -131,6 +131,7 @@ Use only what the current task needs:
 | Write tests only | `dejagnu` |
 | Write/update docs | `documentation` |
 | Write commit message | `commit-message` |
+| vanila/patched workspace | `parallel-workflow` |
 
 Example prompt:
 

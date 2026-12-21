@@ -60,6 +60,19 @@ command in any skill, workflow or template is conditional on it.
 
 ---
 
+## Parallel Workspace (vanila/patched)
+
+If `vanila-gcc/`, `patched-gcc/`, `vanila-build/` and `patched-build/` sit next to each
+other (in the current directory or beside the GCC source tree), load the
+`parallel-workflow` skill. Change code and write new tests only in `patched-gcc/`; build
+and test the change only in `patched-build/`; never modify `vanila-gcc/`. When the change
+alters assembly, compile each affected testcase with both the `vanila-build` and the
+`patched-build` compiler (same flags, `-S`) and diff the two `.s` files.
+`patched-gcc` must be `vanila-gcc`'s commit plus the patch: if the base differs, stop
+and report it.
+
+---
+
 ## Bug Numbers
 
 Prompt names a PR or Bugzilla number ("check bugzilla 123055", "regression analysis on
