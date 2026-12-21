@@ -8,7 +8,7 @@ Standing instructions for every task. Do not modify for task-specific work.
 
 `.ai/` in every file of this framework is a placeholder for this framework's own
 directory. Its real name is `.` + the assistant in use: `.claude`, `.bob`, `.copilot`, ...
-(or `rs6000-ai-workflows` when cloned under its repository name).
+(or `gcc-ai-workflows` when cloned under its repository name).
 Resolve it as the directory that contains this file; `bin/env-check.sh` prints it as
 `framework=`. Substitute that path wherever a file says `.ai/`.
 
